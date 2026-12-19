@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import PresetsClient from './presets-client'
+import { PRESETS } from '@/lib/presets'
+import { SITE } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: "Free Glassmorphism Presets | CSS Frosting",
-  description: "Twelve free glassmorphism presets, from a simple frosted card to dashboards and pricing tables. Copy the CSS or customize every value in the generator.",
+  description: "Fourteen free glassmorphism presets, from a frosted card and light UI panels to dashboards, pricing tables and liquid glass. Copy the CSS or customize every value in the generator.",
   alternates: {
     canonical: 'https://cssfrosting.com/presets',
   },
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: 'https://cssfrosting.com/presets',
     title: 'Free Glassmorphism Presets | CSS Frosting',
-    description: 'Twelve free glassmorphism presets, from a simple frosted card to dashboards and pricing tables. Copy the CSS or customize every value in the generator.',
+    description: 'Fourteen free glassmorphism presets, from a frosted card and light UI panels to dashboards, pricing tables and liquid glass. Copy the CSS or customize every value in the generator.',
     images: [
       {
         url: 'https://cssfrosting.com/og-image.png',
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Free Glassmorphism Presets | CSS Frosting',
-    description: 'Twelve free glassmorphism presets, from a simple frosted card to dashboards and pricing tables. Copy the CSS or customize every value in the generator.',
+    description: 'Fourteen free glassmorphism presets, from a frosted card and light UI panels to dashboards, pricing tables and liquid glass. Copy the CSS or customize every value in the generator.',
     images: ['https://cssfrosting.com/og-image.png'],
   }
 }
@@ -39,23 +41,12 @@ export default function Page() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ItemList",
-            "itemListElement": [
-              {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Glassmorphic Dashboard Sidebar Layout"
-              },
-              {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "Frosted Grid Layout"
-              },
-              {
-                "@type": "ListItem",
-                "position": 3,
-                "name": "Transactional Checkout Card Preset"
-              }
-            ]
+            "itemListElement": PRESETS.map((p, i) => ({
+              "@type": "ListItem",
+              "position": i + 1,
+              "name": p.name,
+              "url": `${SITE.url}/presets/${p.id}`,
+            })),
           })
         }}
       />

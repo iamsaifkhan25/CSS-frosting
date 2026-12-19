@@ -18,7 +18,7 @@ export default function ErrorPage({
   }, [error])
 
   return (
-    <div className="flex-1 bg-[#050505] relative overflow-hidden py-16 md:py-24 px-6 flex flex-col items-center justify-between min-h-screen">
+    <div className="flex-1 bg-deep relative overflow-hidden py-16 md:py-24 px-6 flex flex-col items-center justify-between min-h-screen">
       {/* Background Blurs */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute top-[10%] left-[10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-tr from-purple-600/10 to-pink-500/10 blur-[120px] animate-pulse"></div>
@@ -42,7 +42,7 @@ export default function ErrorPage({
           <h2 className="text-lg font-bold text-white uppercase tracking-wider">
             Rendering Crash
           </h2>
-          <p className="text-xs text-white/50 leading-relaxed max-w-xs mx-auto">
+          <p className="text-xs text-white/70 leading-relaxed max-w-xs mx-auto">
             A runtime composition error occurred inside our layout rendering engine. The canvas state has been interrupted.
           </p>
         </div>
@@ -62,14 +62,14 @@ export default function ErrorPage({
               href="/"
               className="bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold py-3 px-4 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition-colors duration-200"
             >
-              <Home className="w-3.5 h-3.5 text-white/60" />
+              <Home className="w-3.5 h-3.5 text-white/70" />
               <span>Go Home</span>
             </Link>
             <Link
               href="/contact"
               className="bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold py-3 px-4 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition-colors duration-200"
             >
-              <Mail className="w-3.5 h-3.5 text-white/60" />
+              <Mail className="w-3.5 h-3.5 text-white/70" />
               <span>Contact</span>
             </Link>
           </div>

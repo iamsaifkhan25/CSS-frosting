@@ -12,7 +12,8 @@
     "dev:worker": "next build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "gen:palette": "node scripts/gen-tailwind-palette.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:type": "node scripts/check-type.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.17.0",

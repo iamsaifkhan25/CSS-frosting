@@ -1,29 +1,71 @@
 'use client'
 
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Sparkles } from 'lucide-react'
-import { NOISE_DATA_URL } from '@/lib/glass'
+import { NOISE_DATA_URL, REFRACTION_NOISE, refractionScale, ringStyle, toReactStyle, type GlassParams } from '@/lib/glass'
 import type { TemplateId } from '@/lib/presets'
 
+/** Text colour inside a preview: light text for dark backdrops, dark for light ones. */
+export type Ink = 'light' | 'dark'
+
+const subscribeNothing = () => () => {}
+
+/** Only Chromium-based browsers apply an SVG filter inside backdrop-filter. */
+export function useSupportsRefraction(): boolean {
+  return useSyncExternalStore(
+    subscribeNothing,
+    () => {
+      const brands = (navigator as Navigator & { userAgentData?: { brands?: { brand: string }[] } }).userAgentData?.brands
+      return !!brands?.some((b) => b.brand === 'Chromium')
+    },
+    () => false,
+  )
+}
+
 interface SurfaceProps {
-  style: CSSProperties
-  noise: number // 0–20 %
+  params: GlassParams
+  ink?: Ink
   className?: string
   children: ReactNode
 }
 
-/** The glass element itself. The optional grain layer sits between the glass fill
- * and its content (same structure as the exported `::before` CSS). */
-export function GlassSurface({ style, noise, className = '', children }: SurfaceProps) {
+/** The glass element itself. The grain (::before) and gradient rim (::after) layers
+ * sit between the glass fill and its content, the same structure as the exported CSS. */
+export function GlassSurface({ params, ink = 'light', className = '', children }: SurfaceProps) {
+  const id = useId().replace(/:/g, '')
+  const liquid = useSupportsRefraction() && params.refraction > 0
+  const filterId = `cf-refract-${id}`
+  const style = toReactStyle(params)
+  if (liquid) {
+    const backdrop = `url(#${filterId}) ${style.backdropFilter}`
+    style.backdropFilter = backdrop
+  }
+  const ring = ringStyle(params)
   return (
-    <div style={style} className={`relative isolate ${className}`}>
-      {noise > 0 && (
+    <div style={style} data-ink={ink} className={`relative isolate ${className}`}>
+      {liquid && (
+        <svg width="0" height="0" aria-hidden className="absolute">
+          <filter id={filterId} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency={REFRACTION_NOISE.baseFrequency}
+              numOctaves={REFRACTION_NOISE.octaves}
+              seed={REFRACTION_NOISE.seed}
+              result="noise"
+            />
+            <feGaussianBlur in="noise" stdDeviation={REFRACTION_NOISE.softness} result="soft" />
+            <feDisplacementMap in="SourceGraphic" in2="soft" scale={refractionScale(params)} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
+      )}
+      {params.noise > 0 && (
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10"
-          style={{ borderRadius: 'inherit', backgroundImage: `url("${NOISE_DATA_URL}")`, opacity: noise / 100 }}
+          style={{ borderRadius: 'inherit', backgroundImage: `url("${NOISE_DATA_URL}")`, opacity: params.noise / 100 }}
         />
       )}
+      {ring && <span aria-hidden style={ring} />}
       {children}
     </div>
   )
@@ -366,13 +408,13 @@ const LAYOUT: Record<TemplateId, string> = {
 
 interface TemplateProps {
   template: TemplateId
-  style: CSSProperties
-  noise: number
+  params: GlassParams
+  ink?: Ink
   /** Let the user edit the demo text (generator only). */
   editable?: boolean
 }
 
-export default function GlassTemplate({ template, style, noise, editable = false }: TemplateProps) {
+export default function GlassTemplate({ template, params, ink = 'light', editable = false }: TemplateProps) {
   let content: ReactNode
   switch (template) {
     case 'card':
@@ -413,7 +455,7 @@ export default function GlassTemplate({ template, style, noise, editable = false
       break
   }
   return (
-    <GlassSurface style={style} noise={noise} className={`text-white text-left ${LAYOUT[template]}`}>
+    <GlassSurface params={params} ink={ink} className={`text-white text-left ${LAYOUT[template]}`}>
       {content}
     </GlassSurface>
   )

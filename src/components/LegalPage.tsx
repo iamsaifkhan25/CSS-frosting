@@ -5,10 +5,10 @@ import Footer from '@/components/Footer'
 /** Shared shell for the privacy and terms pages. */
 export default function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
-    <div className="flex-1 bg-[#050505] relative overflow-hidden pt-16 md:pt-24 flex flex-col items-center">
+    <div className="flex-1 bg-deep relative overflow-hidden pt-16 md:pt-24 flex flex-col items-center">
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
       <main className="relative z-10 w-full max-w-3xl px-6 pb-20 flex flex-col gap-8">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs font-semibold text-white/60 hover:text-white w-fit">
+        <Link href="/" className="inline-flex items-center gap-2 text-xs font-semibold text-white/70 hover:text-white w-fit">
           <ArrowLeft className="w-4 h-4" />
           Back to home
         </Link>

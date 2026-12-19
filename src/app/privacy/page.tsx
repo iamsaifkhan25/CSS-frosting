@@ -27,8 +27,9 @@ export default function PrivacyPage() {
           <li>Generator settings, analyzer input and previews are computed locally and never uploaded.</li>
           <li>
             Styles you save under <strong>My presets</strong> are stored in your browser&apos;s <code>localStorage</code>. Clearing your
-            site data removes them.
+            site data removes them. Your light or dark theme choice is kept there too.
           </li>
+          <li>Backdrop images you upload in the generator or analyzer stay on your device and are never sent anywhere.</li>
           <li>A share link contains your design settings in the part of the URL after <code>#</code>, which browsers don&apos;t send to the server.</li>
         </ul>
       </section>

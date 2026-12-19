@@ -31,7 +31,7 @@ const COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-white/5 bg-[#080808]/40 backdrop-blur-xl relative z-10 py-12 px-6">
+    <footer className="w-full border-t border-white/5 bg-panel/40 backdrop-blur-xl relative z-10 py-12 px-6">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div className="md:col-span-5 flex flex-col gap-4">
           <Link href="/" className="flex items-center gap-3 group w-fit">
@@ -40,7 +40,7 @@ export default function Footer() {
             </span>
             <span className="font-bold text-sm tracking-wider text-white uppercase">{SITE.name}</span>
           </Link>
-          <p className="text-xs text-white/55 max-w-sm leading-relaxed">
+          <p className="text-xs text-white/70 max-w-sm leading-relaxed">
             A free toolkit for designing glassmorphism UI. Everything runs in your browser.
           </p>
           <div className="flex gap-2">
@@ -56,7 +56,7 @@ export default function Footer() {
 
         {COLUMNS.map((col, i) => (
           <nav key={col.title} aria-label={col.title} className={`${i === 0 ? 'md:col-span-3' : 'md:col-span-2'} flex flex-col gap-3`}>
-            <h2 className="text-[10px] font-mono uppercase tracking-widest text-white/50 font-bold">{col.title}</h2>
+            <h2 className="text-xs font-mono uppercase tracking-widest text-white/70 font-bold">{col.title}</h2>
             <ul className="flex flex-col gap-2 text-xs">
               {col.links.map((l) => (
                 <li key={l.href}>
@@ -70,11 +70,11 @@ export default function Footer() {
         ))}
       </div>
 
-      <div className="max-w-7xl mx-auto border-t border-white/5 mt-10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-white/45">
+      <div className="max-w-7xl mx-auto border-t border-white/5 mt-10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
         <span>© {new Date().getFullYear()} {SITE.name}</span>
-        <a href={`mailto:${SITE.contactEmail}`} className="hover:text-white/70 underline">
-          {SITE.contactEmail}
-        </a>
+        <Link href="/contact" className="hover:text-white underline underline-offset-4">
+          Get in touch
+        </Link>
       </div>
     </footer>
   )

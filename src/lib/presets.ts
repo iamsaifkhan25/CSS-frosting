@@ -102,6 +102,15 @@ export const PRESETS: Preset[] = [
     params: p({ opacity: 12, blur: 12, borderOpacity: 25, radius: 12, shadowOpacity: 30, shadowBlur: 20, noise: 2 }),
   },
   {
+    id: 'daylight-panel',
+    name: 'Daylight Panel',
+    description: 'Bright, milky glass for light interfaces: a denser white fill, a gradient rim and an inner highlight, with dark text.',
+    template: 'login',
+    canvas: 'daylight',
+    group: 'essentials',
+    params: p({ opacity: 40, gradient: true, gradientAngle: 160, blur: 20, saturate: 150, borderOpacity: 70, borderGradient: true, radius: 20, shadowColor: '#1e1b4b', shadowOpacity: 12, shadowBlur: 40, noise: 2, highlight: 60 }),
+  },
+  {
     id: 'elite-card',
     name: 'Elite Gold Card',
     description: 'A gradient sheen with a gold edge and a warm glow. Shows how border and shadow colour change the mood.',
@@ -145,6 +154,15 @@ export const PRESETS: Preset[] = [
     canvas: 'sunset',
     group: 'showcase',
     params: p({ opacity: 12, gradient: true, blur: 30, borderOpacity: 25, radius: 28, shadowOpacity: 40, shadowBlur: 50, noise: 4 }),
+  },
+  {
+    id: 'liquid-lens',
+    name: 'Liquid Lens',
+    description: 'Thick, clear glass that bends what is behind it, with a bright rim and a specular highlight. The refraction shows in Chromium browsers.',
+    template: 'card',
+    canvas: 'aurora',
+    group: 'showcase',
+    params: p({ opacity: 6, gradient: true, blur: 6, saturate: 180, borderOpacity: 60, borderGradient: true, radius: 24, shadowOpacity: 30, shadowBlur: 48, noise: 0, highlight: 45, refraction: 55 }),
   },
   {
     id: 'cosmic-analytics',

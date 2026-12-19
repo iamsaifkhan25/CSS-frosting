@@ -3,7 +3,7 @@
 export const FAQS: { q: string; a: string }[] = [
   {
     q: 'How is this different from other glassmorphism generators?',
-    a: 'Most generators preview a single rectangle. Here the same style is previewed on twelve realistic components (a card, a login form, a sidebar, a navbar, a pricing table, a dashboard and more) over four different backdrops, so you can see how it behaves with real text and controls. It also estimates text contrast, exports five code formats, and can encode any design in a shareable link.',
+    a: 'Most generators preview a single rectangle. Here the same style is previewed on twelve realistic components (a card, a login form, a sidebar, a navbar, a pricing table, a dashboard and more) over dark and light scenes, a solid colour or your own image, so you can see how it behaves with real text and controls. Text switches to dark on light backdrops, contrast is estimated against the backdrop you pick, it exports eight code formats, and any design can be shared as a link or embedded as a live card.',
   },
   {
     q: 'Why is backdrop-filter not working in my browser?',
@@ -11,7 +11,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Which code formats can I export?',
-    a: 'Plain CSS (with an optional @supports fallback), Tailwind CSS v4 arbitrary-value classes, a React component with inline styles, a styled-components component, and CSS custom properties. The grain texture, if you use it, is exported as a ::before layer so it sits inside the panel.',
+    a: 'Plain CSS (with an optional @supports fallback), Tailwind CSS v4 arbitrary-value classes, a Tailwind v4 @utility block, a React component with inline styles, a styled-components component, an SCSS mixin, CSS custom properties, and W3C design tokens as JSON. You can rename the class, utility or mixin. The grain texture is exported as a ::before layer and the gradient rim as a masked ::after layer, so both sit inside the panel.',
   },
   {
     q: 'Does glassmorphism hurt performance?',
@@ -28,6 +28,14 @@ export const FAQS: { q: string; a: string }[] = [
   {
     q: 'How does the analyzer score my code?',
     a: 'It reads CSS, Tailwind classes or a styled-components block and checks for four things: a backdrop blur (40 points), a translucent background with alpha below about 85% (30 points), a translucent border (15 points) and a box-shadow (15 points). It understands rgba(), modern rgb(r g b / a) syntax, hex colours with alpha and Tailwind opacity modifiers such as bg-white/10. It also flags a missing -webkit- prefix, very large blurs and fills that are nearly opaque or nearly invisible, and estimates text contrast against the preview backdrop.',
+  },
+  {
+    q: 'What is liquid refraction, and why does it only work in some browsers?',
+    a: 'It bends the backdrop like thick glass by running an SVG displacement filter inside backdrop-filter (backdrop-filter: url(#glass-refraction) blur(…)). Chromium-based browsers (Chrome, Edge, Opera, Arc) support SVG filters there; Safari and Firefox do not. The export therefore puts refraction in a separate rule that only applies when the page has a liquid-glass class, and the setup snippet adds that class only in Chromium. Everyone else keeps the plain frosted blur.',
+  },
+  {
+    q: 'Can I embed a design on my own site?',
+    a: 'Yes. In the generator, open Share and choose Copy embed code. You get an iframe that shows the live design over its backdrop, with a small “Made with CSS Frosting” link back to the editable version. Designs over an uploaded image use the default scene, because uploads never leave your device.',
   },
   {
     q: 'Is it free?',

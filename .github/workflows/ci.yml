@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - name: Text size and contrast
+        run: npm run check:type
       - run: npm test
       - run: npm run build
       - name: Bundle the Worker (no deploy)

@@ -44,7 +44,7 @@ export default function AboutClient() {
   }
 
   return (
-    <div className="flex-1 bg-[#050505] relative overflow-hidden py-16 md:py-24 px-6 flex flex-col items-center">
+    <div className="flex-1 bg-deep relative overflow-hidden py-16 md:py-24 px-6 flex flex-col items-center">
       {/* Dynamic Background Blurs */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-tr from-purple-600/10 to-pink-500/10 blur-[120px] animate-pulse"></div>
@@ -64,7 +64,7 @@ export default function AboutClient() {
           <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
             About <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">CSS Frosting</span>
           </h1>
-          <p className="text-sm md:text-base text-white/55 leading-relaxed">
+          <p className="text-sm md:text-base text-white/70 leading-relaxed">
             A free glassmorphism toolkit: a visual generator, a presets gallery and a code analyzer. It runs entirely in your browser.
           </p>
         </div>
@@ -164,14 +164,14 @@ export default function AboutClient() {
                   <Mail className="w-5 h-5 text-purple-400" />
                   <span>Send feedback</span>
                 </h3>
-                <p className="text-xs text-white/55 leading-relaxed">
+                <p className="text-xs text-white/70 leading-relaxed">
                   Have ideas, custom preset requests, or engine feedback? Fill out the form and it will reach me directly.
                 </p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1">
-                  <label htmlFor="name" className="text-[10px] font-mono uppercase tracking-widest text-white/50">Your Name</label>
+                  <label htmlFor="name" className="text-xs font-mono uppercase tracking-widest text-white/70">Your Name</label>
                   <input
                     type="text"
                     id="name"
@@ -180,12 +180,12 @@ export default function AboutClient() {
                     onChange={handleChange}
                     required
                     placeholder="Enter your name"
-                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none transition-all duration-300"
+                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/50 focus:outline-none transition-all duration-300"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="email" className="text-[10px] font-mono uppercase tracking-widest text-white/50">Your Email Address</label>
+                  <label htmlFor="email" className="text-xs font-mono uppercase tracking-widest text-white/70">Your Email Address</label>
                   <input
                     type="email"
                     id="email"
@@ -194,12 +194,12 @@ export default function AboutClient() {
                     onChange={handleChange}
                     required
                     placeholder="name@example.com"
-                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none transition-all duration-300"
+                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/50 focus:outline-none transition-all duration-300"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="message" className="text-[10px] font-mono uppercase tracking-widest text-white/50">Your Message</label>
+                  <label htmlFor="message" className="text-xs font-mono uppercase tracking-widest text-white/70">Your Message</label>
                   <textarea
                     id="message"
                     name="message"
@@ -208,7 +208,7 @@ export default function AboutClient() {
                     required
                     rows={4}
                     placeholder="Share your thoughts, suggestions, or issues..."
-                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none transition-all duration-300 resize-none"
+                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/50 focus:outline-none transition-all duration-300 resize-none"
                   />
                 </div>
 
@@ -242,8 +242,8 @@ export default function AboutClient() {
               </form>
 
               <div className="border-t border-white/10 pt-4 text-center">
-                <span className="text-[10px] text-white/40">
-                  Direct contact: <a href="mailto:harukiwaves@zohomail.in" className="text-white/60 hover:text-white underline">harukiwaves@zohomail.in</a>
+                <span className="text-xs text-white/70">
+                  Direct contact: <a href="mailto:harukiwaves@zohomail.in" className="text-white/70 hover:text-white underline">harukiwaves@zohomail.in</a>
                 </span>
               </div>
             </div>

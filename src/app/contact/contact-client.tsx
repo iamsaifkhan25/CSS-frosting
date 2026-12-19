@@ -45,7 +45,7 @@ export default function ContactClient() {
   }
 
   return (
-    <div className="flex-1 bg-[#050505] relative overflow-hidden py-16 md:py-24 px-6 flex flex-col items-center">
+    <div className="flex-1 bg-deep relative overflow-hidden py-16 md:py-24 px-6 flex flex-col items-center">
       {/* Background Blurs */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-tr from-purple-600/10 to-pink-500/10 blur-[120px] animate-pulse"></div>
@@ -57,7 +57,7 @@ export default function ContactClient() {
 
       <div className="relative z-10 w-full max-w-5xl flex flex-col space-y-8">
         {/* Back Link */}
-        <Link href="/" className="inline-flex items-center space-x-2 text-xs font-semibold text-white/50 hover:text-white transition-colors duration-200 w-fit">
+        <Link href="/" className="inline-flex items-center space-x-2 text-xs font-semibold text-white/70 hover:text-white transition-colors duration-200 w-fit">
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
         </Link>
@@ -67,7 +67,7 @@ export default function ContactClient() {
           <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
             Contact
           </h1>
-          <p className="text-sm text-white/55 max-w-xl">
+          <p className="text-sm text-white/70 max-w-xl">
             Found a rendering bug, have an idea for a preset, or just want to say hi? Send a message and it lands in my inbox.
           </p>
         </div>
@@ -83,7 +83,7 @@ export default function ContactClient() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label htmlFor="name" className="text-[10px] font-mono uppercase tracking-widest text-white/50">Your Name</label>
+                  <label htmlFor="name" className="text-xs font-mono uppercase tracking-widest text-white/70">Your Name</label>
                   <input
                     type="text"
                     id="name"
@@ -92,12 +92,12 @@ export default function ContactClient() {
                     onChange={handleChange}
                     required
                     placeholder="Jane Doe"
-                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none transition-all duration-300"
+                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/50 focus:outline-none transition-all duration-300"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="email" className="text-[10px] font-mono uppercase tracking-widest text-white/50">Email Address</label>
+                  <label htmlFor="email" className="text-xs font-mono uppercase tracking-widest text-white/70">Email Address</label>
                   <input
                     type="email"
                     id="email"
@@ -106,13 +106,13 @@ export default function ContactClient() {
                     onChange={handleChange}
                     required
                     placeholder="jane@example.com"
-                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none transition-all duration-300"
+                    className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/50 focus:outline-none transition-all duration-300"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="message" className="text-[10px] font-mono uppercase tracking-widest text-white/50">Message Body</label>
+                <label htmlFor="message" className="text-xs font-mono uppercase tracking-widest text-white/70">Message Body</label>
                 <textarea
                   id="message"
                   name="message"
@@ -121,7 +121,7 @@ export default function ContactClient() {
                   required
                   rows={6}
                   placeholder="Describe your inquiry, bug details, or suggestion..."
-                  className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-3 text-xs text-white placeholder-white/20 focus:outline-none transition-all duration-300 resize-none"
+                  className="w-full bg-white/5 hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-3 text-xs text-white placeholder-white/50 focus:outline-none transition-all duration-300 resize-none"
                 />
               </div>
 
@@ -162,11 +162,11 @@ export default function ContactClient() {
                 <MessageSquare className="w-4.5 h-4.5 text-purple-400" />
                 <span>Other ways to reach me</span>
               </h3>
-              <p className="text-xs text-white/55 leading-relaxed">
+              <p className="text-xs text-white/70 leading-relaxed">
                 Prefer email? Write to me directly.
               </p>
               <div className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 text-xs">
-                <span className="text-white/50 block font-mono text-[9px] uppercase tracking-wider mb-0.5">Email</span>
+                <span className="text-white/70 block font-mono text-xs uppercase tracking-wider mb-0.5">Email</span>
                 <a href={`mailto:${SITE.contactEmail}`} className="text-purple-300 hover:text-purple-200 font-semibold underline break-all">
                   {SITE.contactEmail}
                 </a>
@@ -178,10 +178,10 @@ export default function ContactClient() {
                 <Bug className="w-4.5 h-4.5 text-pink-400" />
                 <span>Bug & Feature Reports</span>
               </h3>
-              <p className="text-xs text-white/55 leading-relaxed">
+              <p className="text-xs text-white/70 leading-relaxed">
                 If you encounter visual styling failures in specific browser compositions (such as older Safari, Mobile WebKit, or Firefox flags), please specify:
               </p>
-              <ul className="list-disc pl-4 text-xs text-white/55 space-y-1">
+              <ul className="list-disc pl-4 text-xs text-white/70 space-y-1">
                 <li>Your browser version and OS platform.</li>
                 <li>The exact CSS configuration attributes or preset name.</li>
                 <li>A screenshot or description of the layout displacement.</li>
@@ -193,7 +193,7 @@ export default function ContactClient() {
                 <LifeBuoy className="w-4.5 h-4.5 text-cyan-400" />
                 <span>Open Study Deck Support</span>
               </h3>
-              <p className="text-xs text-white/55 leading-relaxed">
+              <p className="text-xs text-white/70 leading-relaxed">
                 If you require assistance configuring your local Gemini API key, parsing handwritten notes, or exporting PNG flashcards, you can reach me here for Open Study Deck too.
               </p>
             </div>

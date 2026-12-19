@@ -1,6 +1,21 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const PAGES = ['/', '/generator', '/presets', '/analyzer', '/docs', '/about', '/contact', '/projects', '/privacy', '/terms', '/support']
+const PAGES = [
+  '/',
+  '/generator',
+  '/presets',
+  '/presets/frosted-card',
+  '/presets/liquid-lens',
+  '/analyzer',
+  '/docs',
+  '/about',
+  '/contact',
+  '/projects',
+  '/privacy',
+  '/terms',
+  '/support',
+  '/embed',
+]
 
 /** Fails the test on uncaught errors and on any API call other than the support page's config lookup. */
 function guard(page: Page) {
@@ -35,6 +50,26 @@ test('body uses Geist on a dark background, even in light colour scheme', async 
   expect(bg).toBe('rgb(10, 10, 10)')
 })
 
+test('the site theme toggles to light and stays light after a reload', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Switch to light theme' }).first().click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 246, 248)')
+  await page.getByRole('button', { name: 'Switch to dark theme' }).first().click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light')
+})
+
+test('home hero previews presets live', async ({ page }) => {
+  await page.goto('/')
+  const chips = page.getByRole('group', { name: 'Try a preset' })
+  await chips.getByRole('button', { name: 'Liquid Lens' }).click()
+  await expect(chips.getByRole('button', { name: 'Liquid Lens' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('backdrop-filter: blur(6px) saturate(180%);')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Customize' }).first()).toHaveAttribute('href', '/generator?preset=liquid-lens')
+})
+
 test.describe('generator', () => {
   test('a slider drags to its maximum, keeps focus on arrow keys, and updates the code', async ({ page, isMobile }) => {
     test.skip(isMobile, 'mouse drag is a desktop check')
@@ -64,6 +99,36 @@ test.describe('generator', () => {
     await expect(page.locator('pre').first()).toContainText('blur(27px)')
   })
 
+  test('undo and redo step through changes', async ({ page }) => {
+    await page.goto('/generator')
+    const blur = page.getByRole('slider', { name: 'Blur' })
+    await blur.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(blur).toHaveValue('17')
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(blur).toHaveValue('16')
+    await page.getByRole('button', { name: 'Redo' }).click()
+    await expect(blur).toHaveValue('17')
+  })
+
+  test('compare pins a version beside the live one', async ({ page }) => {
+    await page.goto('/generator')
+    const compare = page.getByRole('button', { name: 'Compare', exact: true })
+    await compare.click()
+    await expect(compare).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Swap' })).toBeVisible()
+    await page.getByRole('button', { name: 'Done' }).click()
+    await expect(compare).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('a solid backdrop colour goes into the share link', async ({ page }) => {
+    await page.goto('/generator')
+    await page.getByRole('button', { name: /^Backdrop:/ }).click()
+    await page.getByRole('textbox', { name: 'Backdrop colour hex value' }).fill('#F5F5F5')
+    await expect(page).toHaveURL(/bgc=f5f5f5/)
+    await expect(page.getByRole('button', { name: /^Backdrop:/ })).toHaveAccessibleName(/#f5f5f5/i)
+  })
+
   test('shows the preview before the controls on mobile', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'mobile layout only')
     await page.goto('/generator')
@@ -75,10 +140,35 @@ test.describe('generator', () => {
 
 test('a preset opens in the generator', async ({ page }) => {
   await page.goto('/presets')
-  await expect(page.locator('main li')).toHaveCount(12)
+  await expect(page.locator('main li')).toHaveCount(14)
   await page.getByRole('link', { name: 'Customize' }).first().click()
   await expect(page).toHaveURL(/\/generator/)
   await expect(page.getByRole('slider', { name: 'Blur' })).toBeVisible()
+})
+
+test('a preset has its own page with share image and code', async ({ page }) => {
+  await page.goto('/presets/liquid-lens')
+  await expect(page.getByRole('heading', { level: 1, name: 'Liquid Lens' })).toBeVisible()
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/presets\/liquid-lens\/opengraph-image/)
+  await expect(page.locator('pre').first()).toContainText('blur(6px)')
+  await page.getByRole('link', { name: 'Customize in the generator' }).click()
+  await expect(page).toHaveURL(/\/generator/)
+  await expect(page.getByRole('slider', { name: 'Blur' })).toHaveValue('6')
+})
+
+test('the embed card links back to the editable design', async ({ page }) => {
+  await page.goto('/embed#t=card&b=27')
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Made with CSS Frosting/ })).toHaveAttribute('href', /\/generator#.*b=27/)
+})
+
+test('analyzer hands pasted code to the generator', async ({ page }) => {
+  await page.goto('/analyzer')
+  await page.getByRole('button', { name: 'Modern rgb()' }).click()
+  await page.getByRole('link', { name: 'Open in the generator' }).click()
+  await expect(page).toHaveURL(/\/generator#/)
+  await expect(page.getByRole('slider', { name: 'Blur' })).toHaveValue('16')
+  await expect(page.getByRole('slider', { name: 'Fill opacity' })).toHaveValue('8')
 })
 
 test('analyzer is available and scores modern CSS', async ({ page }) => {
