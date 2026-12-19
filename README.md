@@ -1,6 +1,6 @@
 # CSS Frosting
 
-A free, open-source toolkit for designing **glassmorphism** UI. Tune the effect on real components, check text contrast, and copy the result as CSS, Tailwind, React or styled-components.
+A free toolkit for designing **glassmorphism** UI. Tune the effect on real components, check text contrast, and copy the result as CSS, Tailwind, React or styled-components.
 
 **Live:** [cssfrosting.com](https://cssfrosting.com) · The tools run entirely in the browser: no accounts, no database. A small Cloudflare Worker handles optional support payments.
 
