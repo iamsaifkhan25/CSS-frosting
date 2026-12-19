@@ -203,10 +203,12 @@ export default function GeneratorClient() {
   const embedCode = () =>
     `<iframe src="${window.location.origin}/embed#${shareHash}" width="480" height="360" style="border:0;border-radius:16px;max-width:100%" title="Glass design made with CSS Frosting" loading="lazy"></iframe>`
 
+  // Both scroll areas are positioned so absolutely positioned children (sr-only
+  // labels, toggles) are clipped by them instead of stretching the page.
   const panel = (side: 'left' | 'right') => (
     <aside
       aria-label="Style controls"
-      className={`order-2 lg:order-none lg:col-span-4 bg-panel border-white/10 p-5 lg:overflow-y-auto lg:h-[calc(100vh-4rem)] ${
+      className={`relative order-2 lg:order-none lg:col-span-4 bg-panel border-white/10 p-5 lg:overflow-y-auto lg:h-[calc(100vh-4rem)] ${
         side === 'left' ? 'lg:border-r' : 'lg:border-l'
       }`}
     >
@@ -237,7 +239,7 @@ export default function GeneratorClient() {
 
         {/* On mobile this wrapper dissolves (display: contents) so the preview can sit
             first and stay sticky while the controls scroll underneath. */}
-        <div className={`contents lg:flex lg:flex-col lg:h-[calc(100vh-4rem)] lg:overflow-y-auto ${dock === 'presentation' ? 'lg:col-span-12' : 'lg:col-span-8'}`}>
+        <div className={`contents lg:relative lg:flex lg:flex-col lg:h-[calc(100vh-4rem)] lg:overflow-y-auto ${dock === 'presentation' ? 'lg:col-span-12' : 'lg:col-span-8'}`}>
           <section aria-label="Live preview" className="order-1 lg:order-none sticky top-16 z-20 lg:static flex flex-col h-[56vh] min-h-[360px] lg:h-auto lg:min-h-[520px] lg:flex-1 border-b border-white/10">
             {/* Toolbar: one row on desktop */}
             <div className="relative z-30 bg-panel-2 border-b border-white/10 px-3 py-2 flex items-center gap-2 text-xs">

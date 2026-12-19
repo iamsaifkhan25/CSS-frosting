@@ -99,6 +99,13 @@ test.describe('generator', () => {
     await expect(page.locator('pre').first()).toContainText('blur(27px)')
   })
 
+  test('the desktop page does not scroll past the panels', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on mobile the whole page scrolls by design')
+    await page.goto('/generator')
+    const extra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
+    expect(extra).toBeLessThanOrEqual(0)
+  })
+
   test('undo and redo step through changes', async ({ page }) => {
     await page.goto('/generator')
     const blur = page.getByRole('slider', { name: 'Blur' })
