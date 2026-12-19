@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BookOpen, Heart, Layers, LayoutGrid, Menu, Paintbrush, Sparkles, X } from 'lucide-react'
+import ThemeToggle from '@/components/ThemeToggle'
 import { SITE } from '@/lib/site'
 
 const NAV_LINKS = [
@@ -17,9 +18,12 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const pathname = usePathname()
 
+  // Embeds are shown inside other sites' iframes: no site chrome.
+  if (pathname?.startsWith('/embed')) return null
+
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-white/10 h-16 flex items-center justify-between px-6">
+      <header className="sticky top-0 z-40 w-full bg-canvas/80 backdrop-blur-xl border-b border-white/10 h-16 flex items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-3 group">
           <span className="flex items-center justify-center bg-white/5 group-hover:bg-white/10 w-9 h-9 rounded-lg border border-white/15 group-hover:border-white/30 transition-colors">
             <Layers className="w-5 h-5 text-white transition-transform duration-300 group-hover:scale-110" />
@@ -47,6 +51,7 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2">
+          <ThemeToggle />
           <Link
             href="/support"
             aria-current={pathname === '/support' ? 'page' : undefined}
@@ -57,6 +62,8 @@ export default function Navbar() {
           </Link>
         </div>
 
+        <div className="md:hidden flex items-center gap-2">
+        <ThemeToggle />
         <button
           onClick={() => setMobileMenuOpen((o) => !o)}
           className="md:hidden text-white/80 hover:text-white p-1"
@@ -66,10 +73,11 @@ export default function Navbar() {
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
+        </div>
       </header>
 
       {mobileMenuOpen && (
-        <div id="mobile-menu" className="md:hidden fixed inset-x-0 top-16 z-30 bg-[#0d0d0d]/95 backdrop-blur-2xl border-b border-white/10 flex flex-col p-6 gap-4">
+        <div id="mobile-menu" className="md:hidden fixed inset-x-0 top-16 z-30 bg-panel-2/95 backdrop-blur-2xl border-b border-white/10 flex flex-col p-6 gap-4">
           <nav aria-label="Main" className="flex flex-col gap-2">
             {NAV_LINKS.map(({ name, href, icon: Icon }) => {
               const active = pathname === href

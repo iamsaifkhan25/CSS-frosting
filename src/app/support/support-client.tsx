@@ -175,21 +175,21 @@ export default function SupportClient() {
 
   return (
     <div className="flex-1 flex flex-col">
-      <main className="flex-1 bg-[#050505] relative overflow-hidden py-16 md:py-24 px-6 flex flex-col items-center">
+      <main className="flex-1 bg-deep relative overflow-hidden py-16 md:py-24 px-6 flex flex-col items-center">
         <div className="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
           <div className="absolute top-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-tr from-pink-600/10 to-purple-500/10 blur-[120px]" />
           <div className="absolute bottom-[0%] left-[-10%] w-[45vw] h-[45vw] rounded-full bg-gradient-to-tr from-cyan-600/10 to-blue-500/10 blur-[140px]" />
         </div>
 
         <div className="relative z-10 w-full max-w-5xl flex flex-col gap-8">
-          <Link href="/" className="inline-flex items-center gap-2 text-xs font-semibold text-white/50 hover:text-white transition-colors w-fit">
+          <Link href="/" className="inline-flex items-center gap-2 text-xs font-semibold text-white/70 hover:text-white transition-colors w-fit">
             <ArrowLeft className="w-4 h-4" />
             Back to Home
           </Link>
 
           <header className="space-y-3">
             <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">Support CSS Frosting</h1>
-            <p className="text-sm text-white/60 max-w-xl leading-relaxed">
+            <p className="text-sm text-white/70 max-w-xl leading-relaxed">
               CSS Frosting is free, has no ads and needs no account. If it saved you some time, you can chip in. Every dollar goes towards
               hosting and the next feature.
             </p>
@@ -203,7 +203,7 @@ export default function SupportClient() {
               {receipt ? (
                 <ThankYou receipt={receipt} onAgain={() => setReceipt(null)} />
               ) : configState === 'loading' ? (
-                <p className="text-xs text-white/50" role="status">
+                <p className="text-xs text-white/70" role="status">
                   Loading payment options…
                 </p>
               ) : configState === 'unavailable' ? (
@@ -211,7 +211,7 @@ export default function SupportClient() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                   <fieldset className="space-y-3" disabled={busy}>
-                    <legend className="text-[10px] font-mono uppercase tracking-widest text-white/50 mb-3">Choose an amount (USD)</legend>
+                    <legend className="text-xs font-mono uppercase tracking-widest text-white/70 mb-3">Choose an amount (USD)</legend>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       {[...DONATION_TIERS, { id: 'custom' as const, label: 'Your call', dollars: 0 }].map((t) => {
                         const checked = tier === t.id
@@ -235,7 +235,7 @@ export default function SupportClient() {
                               className="sr-only"
                             />
                             <span className="block text-lg font-bold">{t.id === 'custom' ? 'Custom' : `$${t.dollars}`}</span>
-                            <span className="block text-[11px] text-white/50">{t.label}</span>
+                            <span className="block text-xs text-white/70">{t.label}</span>
                           </label>
                         )
                       })}
@@ -243,11 +243,11 @@ export default function SupportClient() {
 
                     {tier === 'custom' && (
                       <div className="space-y-1">
-                        <label htmlFor="custom-amount" className="text-[10px] font-mono uppercase tracking-widest text-white/50">
+                        <label htmlFor="custom-amount" className="text-xs font-mono uppercase tracking-widest text-white/70">
                           Custom amount
                         </label>
                         <div className="flex items-center rounded-xl border border-white/10 bg-white/5 focus-within:border-purple-400/50">
-                          <span className="pl-4 text-sm text-white/50" aria-hidden="true">
+                          <span className="pl-4 text-sm text-white/70" aria-hidden="true">
                             $
                           </span>
                           <input
@@ -263,9 +263,9 @@ export default function SupportClient() {
                             aria-describedby="custom-amount-hint"
                             className="w-full bg-transparent px-2 py-2.5 text-sm text-white focus:outline-none"
                           />
-                          <span className="pr-4 text-xs text-white/40">USD</span>
+                          <span className="pr-4 text-xs text-white/70">USD</span>
                         </div>
-                        <p id="custom-amount-hint" className="text-[11px] text-white/40">
+                        <p id="custom-amount-hint" className="text-xs text-white/70">
                           Between ${formatUsd(MIN_DONATION_CENTS)} and ${formatUsd(maxCents)}.
                         </p>
                       </div>
@@ -273,7 +273,7 @@ export default function SupportClient() {
                   </fieldset>
 
                   <div className="space-y-1">
-                    <label htmlFor="support-note" className="text-[10px] font-mono uppercase tracking-widest text-white/50">
+                    <label htmlFor="support-note" className="text-xs font-mono uppercase tracking-widest text-white/70">
                       Note (optional)
                     </label>
                     <textarea
@@ -284,9 +284,9 @@ export default function SupportClient() {
                       rows={3}
                       disabled={busy}
                       placeholder="A feature you'd like, or just a hello"
-                      className="w-full bg-white/5 border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-3 text-xs text-white placeholder-white/25 focus:outline-none resize-none"
+                      className="w-full bg-white/5 border border-white/10 focus:border-purple-400/50 rounded-xl px-4 py-3 text-xs text-white placeholder-white/50 focus:outline-none resize-none"
                     />
-                    <p className="text-[11px] text-white/40">
+                    <p className="text-xs text-white/70">
                       Notes aren’t stored. After the payment you can email it to me in one click.
                     </p>
                   </div>
@@ -334,7 +334,7 @@ export default function SupportClient() {
                   <Lock className="w-4 h-4 text-purple-300" />
                   How payment works
                 </h2>
-                <ul className="text-xs text-white/60 leading-relaxed space-y-2 list-disc pl-4">
+                <ul className="text-xs text-white/70 leading-relaxed space-y-2 list-disc pl-4">
                   <li>Payment happens in Razorpay Checkout. Card details go straight to Razorpay and never touch this site.</li>
                   <li>Amounts are in US dollars. Your bank may convert and show the charge in your own currency.</li>
                   <li>This is a voluntary contribution, not a purchase. Nothing on the site is locked behind it.</li>
@@ -346,7 +346,7 @@ export default function SupportClient() {
                   <Star className="w-4 h-4 text-amber-300" />
                   Other ways to help
                 </h2>
-                <p className="text-xs text-white/60 leading-relaxed">
+                <p className="text-xs text-white/70 leading-relaxed">
                   Report a bug, suggest a feature, or share CSS Frosting with a friend. It all helps just as much.
                 </p>
                 <Link
@@ -373,7 +373,7 @@ function Unavailable() {
         <Coffee className="w-5 h-5 text-pink-300" />
         Online payments are switched off right now
       </h2>
-      <p className="text-xs text-white/60 leading-relaxed">
+      <p className="text-xs text-white/70 leading-relaxed">
         Thanks for wanting to help. Contributions can’t be taken at the moment, but sending feedback helps a lot too.
       </p>
       <Link href="/contact" className="inline-flex items-center gap-2 text-xs font-semibold text-purple-300 hover:text-purple-200 underline">
@@ -398,13 +398,13 @@ function ThankYou({ receipt, onAgain }: { receipt: Receipt; onAgain: () => void 
         {receipt.pending ? <ShieldCheck className="w-6 h-6 text-amber-300" /> : <CheckCircle2 className="w-6 h-6 text-emerald-400" />}
         {receipt.pending ? 'Payment received, confirming…' : `Thank you! ${amount} received.`}
       </h2>
-      <p className="text-xs text-white/60 leading-relaxed">
+      <p className="text-xs text-white/70 leading-relaxed">
         {receipt.pending
           ? 'Razorpay authenticated your payment and is finishing it now. Please don’t pay again; your receipt email will confirm it.'
           : 'Your contribution is confirmed. Razorpay will email you a receipt.'}
       </p>
       {receipt.paymentId && (
-        <p className="text-[11px] font-mono text-white/40">
+        <p className="text-xs font-mono text-white/70">
           Payment ID: <span className="text-white/70 select-all">{receipt.paymentId}</span>
         </p>
       )}
@@ -415,7 +415,7 @@ function ThankYou({ receipt, onAgain }: { receipt: Receipt; onAgain: () => void 
             Email my note
           </a>
         )}
-        <button onClick={onAgain} className="text-xs text-white/60 hover:text-white underline cursor-pointer">
+        <button onClick={onAgain} className="text-xs text-white/70 hover:text-white underline cursor-pointer">
           Back to the form
         </button>
       </div>

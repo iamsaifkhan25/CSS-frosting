@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { PRESETS } from '@/lib/presets'
 import { SITE } from '@/lib/site'
 
 // Required for metadata routes under `output: 'export'`.
@@ -19,9 +20,15 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ROUTES.map(({ path, priority, changeFrequency }) => ({
+  const pages = ROUTES.map(({ path, priority, changeFrequency }) => ({
     url: `${SITE.url}${path}`,
     changeFrequency,
     priority,
   }))
+  const presets = PRESETS.map((p) => ({
+    url: `${SITE.url}/presets/${p.id}`,
+    changeFrequency: 'monthly' as const,
+    priority: 0.6,
+  }))
+  return [...pages, ...presets]
 }

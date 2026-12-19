@@ -8,8 +8,14 @@ import { TAILWIND_PALETTE } from './tailwind-palette'
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
 
-export type CanvasTheme = 'aurora' | 'sunset' | 'ocean' | 'cyberpunk'
-export const CANVAS_THEMES: CanvasTheme[] = ['aurora', 'sunset', 'ocean', 'cyberpunk']
+export type CanvasTheme = 'aurora' | 'sunset' | 'ocean' | 'cyberpunk' | 'daylight' | 'paper'
+export const CANVAS_THEMES: CanvasTheme[] = ['aurora', 'sunset', 'ocean', 'cyberpunk', 'daylight', 'paper']
+/** Themes with a light background, where dark text usually reads better. */
+export const LIGHT_THEMES: CanvasTheme[] = ['daylight', 'paper']
+
+export function isCanvasTheme(v: string | null | undefined): v is CanvasTheme {
+  return !!v && (CANVAS_THEMES as string[]).includes(v)
+}
 
 /**
  * Every glass style the generator can produce. Percent values are stored as
@@ -18,7 +24,9 @@ export const CANVAS_THEMES: CanvasTheme[] = ['aurora', 'sunset', 'ocean', 'cyber
 export interface GlassParams {
   tint: string // hex colour of the glass fill
   opacity: number // fill alpha, 0–100 %
-  gradient: boolean // diagonal sheen: fill fades to 30 % of `opacity`
+  gradient: boolean // sheen: fill fades to 30 % of `opacity` along `gradientAngle`
+  tint2: string // end colour of the gradient; '' means the same as `tint`
+  gradientAngle: number // deg
   blur: number // backdrop blur, px
   saturate: number // backdrop saturation, %
   borderWidth: number // px
@@ -29,12 +37,17 @@ export interface GlassParams {
   shadowOpacity: number // 0–100 %
   shadowBlur: number // px (y-offset is derived as blur / 4)
   noise: number // frosted grain overlay opacity, 0–20 %
+  highlight: number // inner specular highlight along the top edge, 0–100 %
+  borderGradient: boolean // light-catching rim: the edge fades between corners
+  refraction: number // liquid refraction strength, 0–100 (Chromium only)
 }
 
 export const DEFAULT_PARAMS: GlassParams = {
   tint: '#ffffff',
   opacity: 15,
   gradient: false,
+  tint2: '',
+  gradientAngle: 135,
   blur: 16,
   saturate: 120,
   borderWidth: 1,
@@ -45,6 +58,9 @@ export const DEFAULT_PARAMS: GlassParams = {
   shadowOpacity: 20,
   shadowBlur: 32,
   noise: 4,
+  highlight: 0,
+  borderGradient: false,
+  refraction: 0,
 }
 
 /** Slider bounds — also used to clamp values decoded from share links. */
@@ -58,6 +74,9 @@ export const PARAM_LIMITS = {
   shadowOpacity: [0, 100],
   shadowBlur: [0, 80],
   noise: [0, 20],
+  gradientAngle: [0, 360],
+  highlight: [0, 100],
+  refraction: [0, 100],
 } as const satisfies Partial<Record<keyof GlassParams, readonly [number, number]>>
 
 /* -------------------------------------------------------------------------- */
@@ -153,29 +172,65 @@ export interface GlassDeclarations {
   border: string
   boxShadow: string
   borderRadius: string
+  /** Gradient for the light-catching rim (drawn by a masked ::after layer), or null. */
+  ring: string | null
+  /** backdrop-filter with the SVG refraction filter, for Chromium; null when off. */
+  liquidBackdropFilter: string | null
+}
+
+/** id of the SVG filter used by exported code for liquid refraction. */
+export const REFRACTION_FILTER_ID = 'glass-refraction'
+
+/** Displacement in px for a refraction strength of 0–100. */
+export function refractionScale(p: Pick<GlassParams, 'refraction'>): number {
+  return Math.round(p.refraction * 0.6)
 }
 
 function backgroundValue(p: GlassParams, compact = false): string {
   const a = p.opacity / 100
   if (!p.gradient) return rgba(p.tint, a, compact)
   const sep = compact ? ',' : ', '
-  return `linear-gradient(135deg${sep}${rgba(p.tint, a, compact)} 0%${sep}${rgba(p.tint, a * 0.3, compact)} 100%)`
+  const end = normalizeHex(p.tint2) ?? p.tint
+  return `linear-gradient(${p.gradientAngle}deg${sep}${rgba(p.tint, a, compact)} 0%${sep}${rgba(end, a * 0.3, compact)} 100%)`
 }
 
 function shadowParts(p: GlassParams) {
   return { y: Math.round(p.shadowBlur / 4), blur: p.shadowBlur }
 }
 
-export function buildDeclarations(p: GlassParams): GlassDeclarations {
+function shadowList(p: GlassParams, compact = false): string[] {
   const { y, blur } = shadowParts(p)
+  const out: string[] = []
+  if (p.shadowOpacity > 0 && blur > 0) out.push(`0 ${y}px ${blur}px 0 ${rgba(p.shadowColor, p.shadowOpacity / 100, compact)}`)
+  if (p.highlight > 0) {
+    const h = p.highlight / 100
+    out.push(`inset 0 1px 0 0 ${rgba('#ffffff', h, compact)}`, `inset 0 -1px 0 0 ${rgba('#ffffff', h * 0.25, compact)}`)
+  }
+  return out
+}
+
+function ringValue(p: GlassParams): string {
+  const a = p.borderOpacity / 100
+  const c = p.borderColor
+  return `linear-gradient(135deg, ${rgba(c, a)} 0%, ${rgba(c, a * 0.2)} 40%, ${rgba(c, a * 0.2)} 60%, ${rgba(c, a * 0.75)} 100%)`
+}
+
+const hasRing = (p: GlassParams) => p.borderGradient && p.borderWidth > 0 && p.borderOpacity > 0
+/** The element needs position/isolation for its ::before / ::after layers. */
+const needsLayers = (p: GlassParams) => p.noise > 0 || hasRing(p)
+
+export function buildDeclarations(p: GlassParams): GlassDeclarations {
   const backdrop = p.saturate === 100 ? `blur(${p.blur}px)` : `blur(${p.blur}px) saturate(${p.saturate}%)`
+  const shadows = shadowList(p)
   return {
     background: backgroundValue(p),
     backdropFilter: backdrop,
-    border: p.borderWidth > 0 ? `${p.borderWidth}px solid ${rgba(p.borderColor, p.borderOpacity / 100)}` : 'none',
-    boxShadow:
-      p.shadowOpacity > 0 && blur > 0 ? `0 ${y}px ${blur}px 0 ${rgba(p.shadowColor, p.shadowOpacity / 100)}` : 'none',
+    border:
+      p.borderWidth > 0 && !hasRing(p) ? `${p.borderWidth}px solid ${rgba(p.borderColor, p.borderOpacity / 100)}` : 'none',
+    boxShadow: shadows.length ? shadows.join(', ') : 'none',
     borderRadius: `${p.radius}px`,
+    ring: hasRing(p) ? ringValue(p) : null,
+    liquidBackdropFilter: p.refraction > 0 ? `url(#${REFRACTION_FILTER_ID}) ${backdrop}` : null,
   }
 }
 
@@ -190,6 +245,52 @@ export function toReactStyle(p: GlassParams): CSSProperties {
     boxShadow: d.boxShadow,
     borderRadius: d.borderRadius,
   }
+}
+
+/** Style for the gradient rim layer (absolutely positioned inside the glass). */
+export function ringStyle(p: GlassParams): CSSProperties | null {
+  const d = buildDeclarations(p)
+  if (!d.ring) return null
+  return {
+    position: 'absolute',
+    inset: 0,
+    zIndex: -1,
+    borderRadius: 'inherit',
+    padding: p.borderWidth,
+    background: d.ring,
+    WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+    WebkitMaskComposite: 'xor',
+    maskComposite: 'exclude',
+    pointerEvents: 'none',
+  }
+}
+
+/** Noise settings of the refraction filter, shared by previews and exports. */
+export const REFRACTION_NOISE = { baseFrequency: '0.011 0.016', octaves: 2, seed: 4, softness: 1.5 }
+
+/** Markup of the SVG displacement filter behind liquid refraction. */
+export function refractionSvg(p: Pick<GlassParams, 'refraction'>, id = REFRACTION_FILTER_ID): string {
+  return `<svg width="0" height="0" aria-hidden="true" style="position: absolute">
+  <filter id="${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="${REFRACTION_NOISE.baseFrequency}" numOctaves="${REFRACTION_NOISE.octaves}" seed="${REFRACTION_NOISE.seed}" result="noise" />
+    <feGaussianBlur in="noise" stdDeviation="${REFRACTION_NOISE.softness}" result="soft" />
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="${refractionScale(p)}" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+</svg>`
+}
+
+/** HTML to paste once per page when refraction is on: the SVG filter, plus a check
+ * that turns it on only in Chromium-based browsers (the only ones that apply an SVG
+ * filter inside backdrop-filter). Everyone else keeps the plain frosted blur. */
+export function refractionSetup(p: GlassParams): string {
+  return `<!-- Liquid refraction: paste once per page. Chromium-based browsers only;
+     other browsers keep the plain frosted blur. -->
+${refractionSvg(p)}
+<script>
+  if (navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium')) {
+    document.documentElement.classList.add('liquid-glass')
+  }
+</script>`
 }
 
 /** Fractal-noise SVG used for the frosted grain overlay. Fully URL-encoded so it
@@ -212,69 +313,155 @@ function fallbackBackground(p: GlassParams): string {
 /*                                  Exporters                                 */
 /* -------------------------------------------------------------------------- */
 
-export type ExportFormat = 'css' | 'tailwind' | 'react' | 'styled' | 'variables'
+export type ExportFormat = 'css' | 'tailwind' | 'utility' | 'react' | 'styled' | 'scss' | 'variables' | 'tokens'
+
+export const EXPORT_FORMATS: { id: ExportFormat; label: string; usesName: boolean; usesFallback: boolean }[] = [
+  { id: 'css', label: 'CSS', usesName: true, usesFallback: true },
+  { id: 'tailwind', label: 'Tailwind', usesName: false, usesFallback: false },
+  { id: 'utility', label: 'TW @utility', usesName: true, usesFallback: true },
+  { id: 'react', label: 'React', usesName: false, usesFallback: false },
+  { id: 'styled', label: 'Styled', usesName: false, usesFallback: false },
+  { id: 'scss', label: 'SCSS', usesName: true, usesFallback: true },
+  { id: 'variables', label: 'CSS vars', usesName: true, usesFallback: true },
+  { id: 'tokens', label: 'Tokens', usesName: true, usesFallback: false },
+]
 
 export interface ExportOptions {
-  selector?: string
+  /** Class / utility / mixin name, without a leading dot. Defaults to "glass". */
+  name?: string
   fallback?: boolean // include an @supports fallback for browsers without backdrop-filter
 }
 
-function noiseRule(selector: string, p: GlassParams, indent = ''): string {
-  return `${indent}${selector}::before {
-${indent}  content: "";
-${indent}  position: absolute;
-${indent}  inset: 0;
-${indent}  z-index: -1;
-${indent}  border-radius: inherit;
-${indent}  background-image: url("${NOISE_DATA_URL}");
-${indent}  opacity: ${fmtAlpha(p.noise / 100)};
-${indent}  pointer-events: none;
-${indent}}`
+/** Turns user input into a safe CSS identifier ("My glass!" → "my-glass"). */
+export function sanitizeName(input: string | undefined): string {
+  const clean = (input ?? '')
+    .trim()
+    .replace(/^[.#]+/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  if (!clean) return 'glass'
+  return /^[0-9]/.test(clean) ? `g-${clean}` : clean
+}
+
+type Decl = [string, string]
+
+interface Layers {
+  main: Decl[]
+  noise: Decl[] | null
+  ring: Decl[] | null
+  liquid: string | null
+  fallback: string
+}
+
+function layers(p: GlassParams): Layers {
+  const d = buildDeclarations(p)
+  const main: Decl[] = [
+    ['background', d.background],
+    ['backdrop-filter', d.backdropFilter],
+    ['-webkit-backdrop-filter', d.backdropFilter],
+    ['border', d.border],
+    ['border-radius', d.borderRadius],
+    ['box-shadow', d.boxShadow],
+  ]
+  if (needsLayers(p)) main.push(['position', 'relative'], ['isolation', 'isolate'])
+  const noise: Decl[] | null =
+    p.noise > 0
+      ? [
+          ['content', '""'],
+          ['position', 'absolute'],
+          ['inset', '0'],
+          ['z-index', '-1'],
+          ['border-radius', 'inherit'],
+          ['background-image', `url("${NOISE_DATA_URL}")`],
+          ['opacity', fmtAlpha(p.noise / 100)],
+          ['pointer-events', 'none'],
+        ]
+      : null
+  const ring: Decl[] | null = d.ring
+    ? [
+        ['content', '""'],
+        ['position', 'absolute'],
+        ['inset', '0'],
+        ['z-index', '-1'],
+        ['border-radius', 'inherit'],
+        ['padding', `${p.borderWidth}px`],
+        ['background', d.ring],
+        ['-webkit-mask', 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)'],
+        ['-webkit-mask-composite', 'xor'],
+        ['mask-composite', 'exclude'],
+        ['pointer-events', 'none'],
+      ]
+    : null
+  return { main, noise, ring, liquid: d.liquidBackdropFilter, fallback: fallbackBackground(p) }
+}
+
+const FALLBACK_QUERY = '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'
+const LIQUID_NOTE = '/* Liquid refraction: needs the SVG filter and the liquid-glass class from the setup snippet */'
+
+function block(selector: string, decls: Decl[], indent = ''): string {
+  return [`${indent}${selector} {`, ...decls.map(([k, v]) => `${indent}  ${k}: ${v};`), `${indent}}`].join('\n')
 }
 
 function fallbackRule(selector: string, p: GlassParams): string {
   return `/* Browsers without backdrop-filter get a solid, readable fill */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+${FALLBACK_QUERY} {
   ${selector} {
     background: ${fallbackBackground(p)};
   }
 }`
 }
 
-export function toCss(p: GlassParams, { selector = '.glass', fallback = true }: ExportOptions = {}): string {
-  const d = buildDeclarations(p)
-  const lines = [
-    `${selector} {`,
-    `  background: ${d.background};`,
-    `  backdrop-filter: ${d.backdropFilter};`,
-    `  -webkit-backdrop-filter: ${d.backdropFilter};`,
-    `  border: ${d.border};`,
-    `  border-radius: ${d.borderRadius};`,
-    `  box-shadow: ${d.boxShadow};`,
-  ]
-  if (p.noise > 0) lines.push('  position: relative;', '  isolation: isolate;')
-  lines.push('}')
-  const blocks = [lines.join('\n')]
-  if (p.noise > 0) blocks.push(noiseRule(selector, p))
-  if (fallback) blocks.push(fallbackRule(selector, p))
+export function toCss(p: GlassParams, { name, fallback = true }: ExportOptions = {}): string {
+  const sel = `.${sanitizeName(name)}`
+  const l = layers(p)
+  const blocks = [block(sel, l.main)]
+  if (l.noise) blocks.push(block(`${sel}::before`, l.noise))
+  if (l.ring) blocks.push(block(`${sel}::after`, l.ring))
+  if (l.liquid) blocks.push(`${LIQUID_NOTE}\n` + block(`.liquid-glass ${sel}`, [['backdrop-filter', l.liquid]]))
+  if (fallback) blocks.push(fallbackRule(sel, p))
   return blocks.join('\n\n')
 }
 
+/** Nested form shared by SCSS, the Tailwind @utility and styled-components. */
+function nested(p: GlassParams, fallback: boolean, indent: string): string[] {
+  const l = layers(p)
+  const lines = l.main.map(([k, v]) => `${indent}${k}: ${v};`)
+  if (l.noise) lines.push('', block('&::before', l.noise, indent))
+  if (l.ring) lines.push('', block('&::after', l.ring, indent))
+  if (l.liquid) lines.push('', `${indent}${LIQUID_NOTE}`, block('.liquid-glass &', [['backdrop-filter', l.liquid]], indent))
+  if (fallback) lines.push('', `${indent}${FALLBACK_QUERY} {`, `${indent}  background: ${l.fallback};`, `${indent}}`)
+  return lines
+}
+
+export function toTailwindUtility(p: GlassParams, { name, fallback = true }: ExportOptions = {}): string {
+  const n = sanitizeName(name)
+  return [
+    `/* Tailwind CSS v4: add to your main CSS file, then use class="${n}" */`,
+    `@utility ${n} {`,
+    ...nested(p, fallback, '  '),
+    '}',
+  ].join('\n')
+}
+
+export function toScss(p: GlassParams, { name, fallback = true }: ExportOptions = {}): string {
+  const n = sanitizeName(name)
+  return [`@mixin ${n} {`, ...nested(p, fallback, '  '), '}', '', `.${n} {`, `  @include ${n};`, '}'].join('\n')
+}
+
 export function toTailwind(p: GlassParams): string {
-  const { y, blur } = shadowParts(p)
+  const d = buildDeclarations(p)
   const classes = [`bg-[${backgroundValue(p, true).replace(/ /g, '_')}]`, `backdrop-blur-[${p.blur}px]`]
   if (p.saturate !== 100) classes.push(`backdrop-saturate-[${p.saturate}%]`)
-  if (p.borderWidth > 0) {
+  if (p.borderWidth > 0 && !d.ring) {
     classes.push(`border-[${p.borderWidth}px]`, `border-[${rgba(p.borderColor, p.borderOpacity / 100, true)}]`)
   }
   classes.push(`rounded-[${p.radius}px]`)
-  if (p.shadowOpacity > 0 && blur > 0) {
-    classes.push(`shadow-[0_${y}px_${blur}px_0_${rgba(p.shadowColor, p.shadowOpacity / 100, true)}]`)
-  }
+  const shadows = shadowList(p, true)
+  if (shadows.length) classes.push(`shadow-[${shadows.join(',').replace(/ /g, '_')}]`)
+  if (needsLayers(p)) classes.push('relative', 'isolate')
   if (p.noise > 0) {
     classes.push(
-      'relative',
-      'isolate',
       'before:absolute',
       'before:inset-0',
       'before:-z-10',
@@ -284,44 +471,64 @@ export function toTailwind(p: GlassParams): string {
       `before:bg-[url(${NOISE_DATA_URL})]`,
     )
   }
+  if (d.ring) {
+    classes.push(
+      'after:absolute',
+      'after:inset-0',
+      'after:-z-10',
+      'after:rounded-[inherit]',
+      'after:pointer-events-none',
+      `after:p-[${p.borderWidth}px]`,
+      `after:[background:${d.ring.replace(/, /g, ',').replace(/ /g, '_')}]`,
+      'after:[mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)]',
+      'after:[mask-composite:exclude]',
+    )
+  }
+  if (d.liquidBackdropFilter) {
+    classes.push(`[.liquid-glass_&]:[backdrop-filter:${d.liquidBackdropFilter.replace(/ /g, '_')}]`)
+  }
   return classes.join(' ')
 }
 
 export function toReact(p: GlassParams): string {
   const s = toReactStyle(p)
   const entries = Object.entries(s).map(([k, v]) => `  ${k}: '${v}',`)
+  const d = buildDeclarations(p)
+  if (needsLayers(p)) entries.push(`  position: 'relative',`, `  isolation: 'isolate',`)
   let out = `const glassStyle: React.CSSProperties = {\n${entries.join('\n')}\n}\n\n`
+  const children: string[] = []
   if (p.noise > 0) {
-    out += `// Optional frosted grain: render inside the glass element\nconst noiseStyle: React.CSSProperties = {\n  position: 'absolute',\n  inset: 0,\n  zIndex: -1,\n  borderRadius: 'inherit',\n  backgroundImage: 'url("${NOISE_DATA_URL}")',\n  opacity: ${fmtAlpha(p.noise / 100)},\n  pointerEvents: 'none',\n}\n\n`
-    out += `export function GlassPanel({ children }: { children: React.ReactNode }) {\n  return (\n    <div style={{ ...glassStyle, position: 'relative', isolation: 'isolate' }}>\n      <span aria-hidden style={noiseStyle} />\n      {children}\n    </div>\n  )\n}`
+    out += `// Frosted grain, rendered inside the glass element\nconst noiseStyle: React.CSSProperties = {\n  position: 'absolute',\n  inset: 0,\n  zIndex: -1,\n  borderRadius: 'inherit',\n  backgroundImage: 'url("${NOISE_DATA_URL}")',\n  opacity: ${fmtAlpha(p.noise / 100)},\n  pointerEvents: 'none',\n}\n\n`
+    children.push('<span aria-hidden style={noiseStyle} />')
+  }
+  if (d.ring) {
+    out += `// Light-catching rim: a gradient masked down to the border\nconst ringStyle: React.CSSProperties = {\n  position: 'absolute',\n  inset: 0,\n  zIndex: -1,\n  borderRadius: 'inherit',\n  padding: ${p.borderWidth},\n  background: '${d.ring}',\n  WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',\n  WebkitMaskComposite: 'xor',\n  maskComposite: 'exclude',\n  pointerEvents: 'none',\n}\n\n`
+    children.push('<span aria-hidden style={ringStyle} />')
+  }
+  let style = 'glassStyle'
+  let props = '{ children }: { children: React.ReactNode }'
+  if (d.liquidBackdropFilter) {
+    out += `// Liquid refraction (Chromium only): pass liquid once the page has the SVG filter\n// and the liquid-glass class from the setup snippet.\nconst liquidStyle: React.CSSProperties = { backdropFilter: '${d.liquidBackdropFilter}' }\n\n`
+    style = '{ ...glassStyle, ...(liquid ? liquidStyle : {}) }'
+    props = '{ children, liquid = false }: { children: React.ReactNode; liquid?: boolean }'
+  }
+  const styleAttr = style.startsWith('{') ? `{${style}}` : `{${style}}`
+  if (children.length) {
+    out += `export function GlassPanel(${props}) {\n  return (\n    <div style=${styleAttr}>\n${children.map((c) => `      ${c}`).join('\n')}\n      {children}\n    </div>\n  )\n}`
   } else {
-    out += `export function GlassPanel({ children }: { children: React.ReactNode }) {\n  return <div style={glassStyle}>{children}</div>\n}`
+    out += `export function GlassPanel(${props}) {\n  return <div style=${styleAttr}>{children}</div>\n}`
   }
   return out
 }
 
 export function toStyled(p: GlassParams): string {
-  const d = buildDeclarations(p)
-  const lines = [
-    `import styled from 'styled-components'`,
-    '',
-    'export const GlassPanel = styled.div`',
-    `  background: ${d.background};`,
-    `  backdrop-filter: ${d.backdropFilter};`,
-    `  -webkit-backdrop-filter: ${d.backdropFilter};`,
-    `  border: ${d.border};`,
-    `  border-radius: ${d.borderRadius};`,
-    `  box-shadow: ${d.boxShadow};`,
-  ]
-  if (p.noise > 0) {
-    lines.push('  position: relative;', '  isolation: isolate;', '', noiseRule('&', p, '  '))
-  }
-  lines.push('`')
-  return lines.join('\n')
+  return [`import styled from 'styled-components'`, '', 'export const GlassPanel = styled.div`', ...nested(p, false, '  '), '`'].join('\n')
 }
 
-export function toCssVariables(p: GlassParams, { selector = '.glass', fallback = true }: ExportOptions = {}): string {
+export function toCssVariables(p: GlassParams, { name, fallback = true }: ExportOptions = {}): string {
+  const sel = `.${sanitizeName(name)}`
   const d = buildDeclarations(p)
+  const l = layers(p)
   const vars = [
     ':root {',
     `  --glass-bg: ${d.background};`,
@@ -332,24 +539,46 @@ export function toCssVariables(p: GlassParams, { selector = '.glass', fallback =
     `  --glass-shadow: ${d.boxShadow};`,
   ]
   if (p.noise > 0) vars.push(`  --glass-noise-opacity: ${fmtAlpha(p.noise / 100)};`)
+  if (d.ring) vars.push(`  --glass-rim: ${d.ring};`)
   vars.push('}')
-  const rule = [
-    `${selector} {`,
-    '  background: var(--glass-bg);',
-    '  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));',
-    '  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));',
-    '  border: var(--glass-border);',
-    '  border-radius: var(--glass-radius);',
-    '  box-shadow: var(--glass-shadow);',
+  const main: Decl[] = [
+    ['background', 'var(--glass-bg)'],
+    ['backdrop-filter', 'blur(var(--glass-blur)) saturate(var(--glass-saturate))'],
+    ['-webkit-backdrop-filter', 'blur(var(--glass-blur)) saturate(var(--glass-saturate))'],
+    ['border', 'var(--glass-border)'],
+    ['border-radius', 'var(--glass-radius)'],
+    ['box-shadow', 'var(--glass-shadow)'],
   ]
-  if (p.noise > 0) rule.push('  position: relative;', '  isolation: isolate;')
-  rule.push('}')
-  const blocks = [vars.join('\n'), rule.join('\n')]
-  if (p.noise > 0) {
-    blocks.push(noiseRule(selector, p).replace(/opacity: [^;]+;/, 'opacity: var(--glass-noise-opacity);'))
+  if (needsLayers(p)) main.push(['position', 'relative'], ['isolation', 'isolate'])
+  const blocks = [vars.join('\n'), block(sel, main)]
+  if (l.noise) blocks.push(block(`${sel}::before`, l.noise.map(([k, v]) => [k, k === 'opacity' ? 'var(--glass-noise-opacity)' : v])))
+  if (l.ring) blocks.push(block(`${sel}::after`, l.ring.map(([k, v]) => [k, k === 'background' ? 'var(--glass-rim)' : v])))
+  if (l.liquid) {
+    blocks.push(
+      `${LIQUID_NOTE}\n` +
+        block(`.liquid-glass ${sel}`, [['backdrop-filter', `url(#${REFRACTION_FILTER_ID}) blur(var(--glass-blur)) saturate(var(--glass-saturate))`]]),
+    )
   }
-  if (fallback) blocks.push(fallbackRule(selector, p))
+  if (fallback) blocks.push(fallbackRule(sel, p))
   return blocks.join('\n\n')
+}
+
+/** Design tokens in the W3C Design Tokens Community Group format. */
+export function toTokens(p: GlassParams, { name }: ExportOptions = {}): string {
+  const d = buildDeclarations(p)
+  const dim = (v: number) => ({ $type: 'dimension', $value: `${v}px` })
+  const group: Record<string, unknown> = {
+    background: { $type: p.gradient ? 'gradient' : 'color', $value: d.background },
+    blur: dim(p.blur),
+    saturate: { $type: 'number', $value: p.saturate / 100 },
+    border: { width: dim(p.borderWidth), color: { $type: 'color', $value: rgba(p.borderColor, p.borderOpacity / 100) }, gradient: p.borderGradient },
+    radius: dim(p.radius),
+    shadow: { $type: 'shadow', $value: d.boxShadow },
+    noise: { $type: 'number', $value: Number(fmtAlpha(p.noise / 100)) },
+    highlight: { $type: 'number', $value: Number(fmtAlpha(p.highlight / 100)) },
+    refraction: { $type: 'number', $value: refractionScale(p) },
+  }
+  return JSON.stringify({ [sanitizeName(name)]: group }, null, 2)
 }
 
 export function exportCode(format: ExportFormat, p: GlassParams, opts?: ExportOptions): string {
@@ -358,12 +587,18 @@ export function exportCode(format: ExportFormat, p: GlassParams, opts?: ExportOp
       return toCss(p, opts)
     case 'tailwind':
       return toTailwind(p)
+    case 'utility':
+      return toTailwindUtility(p, opts)
     case 'react':
       return toReact(p)
     case 'styled':
       return toStyled(p)
+    case 'scss':
+      return toScss(p, opts)
     case 'variables':
       return toCssVariables(p, opts)
+    case 'tokens':
+      return toTokens(p, opts)
   }
 }
 
@@ -378,6 +613,47 @@ export const CANVAS_BACKDROP: Record<CanvasTheme, string> = {
   sunset: '#3a1708',
   ocean: '#06283b',
   cyberpunk: '#2b0b38',
+  daylight: '#dbe3f4',
+  paper: '#efe8dc',
+}
+
+/* ------------------------------- Backdrops -------------------------------- */
+
+/** What sits behind the glass in a preview: a built-in scene, a flat colour, or an
+ * image (uploaded, which stays on the device, or loaded from a URL). */
+export type Backdrop =
+  | { kind: 'theme'; theme: CanvasTheme }
+  | { kind: 'color'; color: string }
+  | { kind: 'image'; src: string; fromUrl: boolean; average: string | null }
+
+export const DEFAULT_BACKDROP: Backdrop = { kind: 'theme', theme: 'aurora' }
+
+/** Average colour behind the glass, or null when it can't be known (an image that
+ * couldn't be sampled). */
+export function backdropAverage(b: Backdrop): RGB | null {
+  if (b.kind === 'theme') return hexToRgb(CANVAS_BACKDROP[b.theme])
+  if (b.kind === 'color') return hexToRgb(b.color)
+  return b.average ? hexToRgb(b.average) : null
+}
+
+/** Share-link fields for a backdrop. Uploaded images can't travel in a link, so
+ * they fall back to the default scene. */
+export function encodeBackdrop(b: Backdrop): Record<string, string> {
+  if (b.kind === 'theme') return { bg: b.theme }
+  if (b.kind === 'color') return { bgc: b.color.replace('#', '') }
+  if (b.fromUrl && /^https:\/\//i.test(b.src)) return { bgi: b.src }
+  return { bg: DEFAULT_BACKDROP.kind === 'theme' ? DEFAULT_BACKDROP.theme : 'aurora' }
+}
+
+export function decodeBackdrop(input: string | URLSearchParams): Backdrop | null {
+  const q = typeof input === 'string' ? new URLSearchParams(input.replace(/^[#?]/, '')) : input
+  const theme = q.get('bg')
+  if (isCanvasTheme(theme)) return { kind: 'theme', theme }
+  const color = normalizeHex(q.get('bgc') ?? '')
+  if (color) return { kind: 'color', color }
+  const img = q.get('bgi')
+  if (img && /^https:\/\/[^\s"'<>]+$/i.test(img)) return { kind: 'image', src: img, fromUrl: true, average: null }
+  return null
 }
 
 function channel(c: number) {
@@ -411,11 +687,22 @@ export interface Readability {
   textColor: 'white' | 'black'
 }
 
+const toRgb = (backdrop: CanvasTheme | RGB): RGB => (typeof backdrop === 'string' ? hexToRgb(CANVAS_BACKDROP[backdrop]) : backdrop)
+
 /** Estimated contrast of white (or black, whichever is better) text on the glass
- * panel when it sits over the given canvas. Uses the panel's average fill alpha. */
-export function estimateReadability(p: GlassParams, canvas: CanvasTheme): Readability {
-  const avgAlpha = p.gradient ? (p.opacity / 100) * 0.65 : p.opacity / 100
-  return rateContrast(composite(hexToRgb(p.tint), avgAlpha, hexToRgb(CANVAS_BACKDROP[canvas])))
+ * panel when it sits over the given canvas (or average backdrop colour). Uses the
+ * panel's average fill. */
+export function estimateReadability(p: GlassParams, backdrop: CanvasTheme | RGB): Readability {
+  const bottom = toRgb(backdrop)
+  const a = p.opacity / 100
+  const end = p.gradient ? normalizeHex(p.tint2) : null
+  if (end && end !== normalizeHex(p.tint)) {
+    const start = composite(hexToRgb(p.tint), a, bottom)
+    const stop = composite(hexToRgb(end), a * 0.3, bottom)
+    return rateContrast({ r: (start.r + stop.r) / 2, g: (start.g + stop.g) / 2, b: (start.b + stop.b) / 2 })
+  }
+  const avgAlpha = p.gradient ? a * 0.65 : a
+  return rateContrast(composite(hexToRgb(p.tint), avgAlpha, bottom))
 }
 
 /** Readability of a contrast ratio, rounded to two decimals. */
@@ -501,13 +788,13 @@ const COLOR_TOKEN = /color-mix\((?:[^()]|\([^()]*\))*\)|(?:rgba?|oklch)\([^()]*\
 /** Estimated text contrast for analyzer input: the colours in the background
  * (averaged across a gradient) composited over the given canvas. Returns null
  * when no colour can be read. */
-export function readabilityFromCode(code: string, mode: InputMode, canvas: CanvasTheme): Readability | null {
+export function readabilityFromCode(code: string, mode: InputMode, canvas: CanvasTheme | RGB): Readability | null {
   const decls = mode === 'tailwind' ? tailwindToDeclarations(code) : parseDeclarations(code)
   const bg = decls['background'] ?? decls['background-color'] ?? decls['background-image']
   if (!bg) return null
   const colors = (bg.match(COLOR_TOKEN) ?? []).map(parseColor).filter((c): c is ParsedColor => c !== null)
   if (!colors.length) return null
-  const backdrop = hexToRgb(CANVAS_BACKDROP[canvas])
+  const backdrop = toRgb(canvas)
   const layers = colors.map((c) => composite(c.rgb, c.alpha, backdrop))
   const avg = {
     r: layers.reduce((n, c) => n + c.r, 0) / layers.length,
@@ -535,12 +822,22 @@ const KEY_MAP: Record<keyof GlassParams, string> = {
   shadowOpacity: 'so',
   shadowBlur: 'sb',
   noise: 'n',
+  tint2: 'c2',
+  gradientAngle: 'ga',
+  highlight: 'h',
+  borderGradient: 'rg',
+  refraction: 'rf',
 }
+
+/** Fields added after share links first went out: only written when changed, so
+ * links for classic styles stay short. */
+const OPTIONAL_KEYS = new Set<keyof GlassParams>(['tint2', 'gradientAngle', 'highlight', 'borderGradient', 'refraction'])
 
 export function encodeParams(p: GlassParams, extra: Record<string, string> = {}): string {
   const q = new URLSearchParams(extra)
   for (const [key, short] of Object.entries(KEY_MAP) as [keyof GlassParams, string][]) {
     const v = p[key]
+    if (OPTIONAL_KEYS.has(key) && v === DEFAULT_PARAMS[key]) continue
     if (typeof v === 'boolean') q.set(short, v ? '1' : '0')
     else if (typeof v === 'string') q.set(short, v.replace('#', ''))
     else q.set(short, String(v))
@@ -928,4 +1225,110 @@ export function analyzeGlass(code: string, mode: InputMode): AnalysisResult {
 export function previewStyleFromCode(code: string, mode: InputMode): CSSProperties {
   const decls = mode === 'tailwind' ? tailwindToDeclarations(code) : parseDeclarations(code)
   return declarationsToStyle(decls)
+}
+
+/* -------------------------------------------------------------------------- */
+/*                     Pasted code → generator parameters                     */
+/* -------------------------------------------------------------------------- */
+
+function toPx(raw: string | undefined): number | null {
+  if (!raw) return null
+  const m = raw.trim().match(/^(-?[\d.]+)(px|rem|em)?$/)
+  if (!m) return null
+  const n = parseFloat(m[1])
+  return m[2] === 'rem' || m[2] === 'em' ? n * 16 : n
+}
+
+const clampParam = (key: keyof typeof PARAM_LIMITS, n: number) => Math.round(clamp(key, n) * 2) / 2
+
+/**
+ * Best-effort conversion of analyzed CSS / Tailwind / styled-components into
+ * generator parameters, so the analyzer can hand a style to the generator.
+ * Anything that can't be read keeps its default value; `matched` lists the
+ * fields that came from the code.
+ */
+export function paramsFromCode(code: string, mode: InputMode): { params: GlassParams; matched: (keyof GlassParams)[] } {
+  const decls = mode === 'tailwind' ? tailwindToDeclarations(code) : parseDeclarations(code)
+  const next: GlassParams = { ...DEFAULT_PARAMS, noise: 0 }
+  const matched = new Set<keyof GlassParams>()
+  const set = <K extends keyof GlassParams>(key: K, value: GlassParams[K]) => {
+    next[key] = value
+    matched.add(key)
+  }
+
+  const bg = decls['background'] ?? decls['background-image'] ?? decls['background-color']
+  if (bg) {
+    const colors = (bg.match(COLOR_TOKEN) ?? []).map(parseColor).filter((c): c is ParsedColor => c !== null)
+    if (colors.length) {
+      set('tint', rgbToHex(colors[0].rgb))
+      set('opacity', clampParam('opacity', Math.round(colors[0].alpha * 100)))
+      if (/gradient\(/i.test(bg) && colors.length > 1) {
+        set('gradient', true)
+        const last = rgbToHex(colors[colors.length - 1].rgb)
+        if (last !== next.tint) set('tint2', last)
+        const angle = bg.match(/(-?[\d.]+)deg/)
+        if (angle) set('gradientAngle', clampParam('gradientAngle', ((parseFloat(angle[1]) % 360) + 360) % 360))
+      } else {
+        set('gradient', false)
+      }
+    }
+  }
+
+  const filter = decls['backdrop-filter'] ?? decls['-webkit-backdrop-filter'] ?? ''
+  const blur = filter.match(/blur\(\s*([^)]+)\)/i)
+  if (blur) {
+    const px = toPx(blur[1])
+    if (px !== null) set('blur', clampParam('blur', Math.round(px)))
+  }
+  const sat = filter.match(/saturate\(\s*([\d.]+)(%?)\s*\)/i)
+  if (sat) set('saturate', clampParam('saturate', Math.round(sat[2] ? parseFloat(sat[1]) : parseFloat(sat[1]) * 100)))
+  else if (blur) set('saturate', 100)
+
+  // Border: shorthand first, then longhands.
+  let bWidth: number | null = null
+  let bColor: ParsedColor | null = null
+  const border = decls['border']
+  if (border && !/^none$/i.test(border.trim())) {
+    const w = border.match(/(^|\s)([\d.]+(?:px|rem|em)?)(?=\s|$)/)
+    if (w) bWidth = toPx(w[2])
+    const c = border.match(COLOR_TOKEN)
+    if (c) bColor = parseColor(c[0])
+  } else if (border) {
+    bWidth = 0
+  }
+  if (decls['border-width']) bWidth = toPx(decls['border-width'])
+  if (decls['border-color']) bColor = parseColor(decls['border-color'])
+  if (bWidth !== null) set('borderWidth', clampParam('borderWidth', bWidth))
+  if (bColor) {
+    set('borderColor', rgbToHex(bColor.rgb))
+    set('borderOpacity', clampParam('borderOpacity', Math.round(bColor.alpha * 100)))
+  }
+
+  const radius = toPx(decls['border-radius'])
+  if (radius !== null) set('radius', clampParam('radius', Math.round(radius)))
+
+  const shadow = decls['box-shadow']
+  if (shadow && !/^none$/i.test(shadow.trim())) {
+    for (const part of splitTopLevel(shadow, ',')) {
+      const color = part.match(COLOR_TOKEN)
+      const parsed = color ? parseColor(color[0]) : null
+      const lengths = part.replace(COLOR_TOKEN, ' ').replace(/\binset\b/i, ' ').trim().split(/\s+/).map(toPx).filter((n): n is number => n !== null)
+      if (/\binset\b/i.test(part)) {
+        if (parsed && relativeLuminance(parsed.rgb) > 0.8 && !matched.has('highlight')) {
+          set('highlight', clampParam('highlight', Math.round(parsed.alpha * 100)))
+        }
+        continue
+      }
+      if (matched.has('shadowBlur')) continue
+      if (lengths.length >= 3) set('shadowBlur', clampParam('shadowBlur', Math.round(lengths[2])))
+      if (parsed) {
+        set('shadowColor', rgbToHex(parsed.rgb))
+        set('shadowOpacity', clampParam('shadowOpacity', Math.round(parsed.alpha * 100)))
+      }
+    }
+  } else if (shadow) {
+    set('shadowOpacity', 0)
+  }
+
+  return { params: next, matched: [...matched] }
 }

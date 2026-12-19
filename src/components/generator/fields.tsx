@@ -37,7 +37,7 @@ export function RangeField({ label, value, min, max, step = 1, unit = '', onChan
         <label htmlFor={id} className="text-white/75">
           {label}
         </label>
-        <span className="text-white/55 font-mono">
+        <span className="text-white/70 font-mono">
           {value}
           {unit}
         </span>
@@ -67,7 +67,7 @@ export function RangeField({ label, value, min, max, step = 1, unit = '', onChan
           }}
           onBlur={commitDraft}
           onKeyDown={(e) => e.key === 'Enter' && commitDraft()}
-          className="w-14 bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-center font-mono text-[11px] text-white focus:outline-none focus:border-white/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          className="w-14 bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-center font-mono text-xs text-white focus:outline-none focus:border-white/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
     </div>
@@ -91,7 +91,7 @@ export function HexInput({ value, onChange, label }: { value: string; onChange: 
         if (hex) onChange(hex)
       }}
       onBlur={() => setDraft(null)}
-      className="w-[74px] bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-center font-mono text-[11px] text-white uppercase focus:outline-none focus:border-white/30"
+      className="w-[74px] bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-center font-mono text-xs text-white uppercase focus:outline-none focus:border-white/30"
     />
   )
 }
@@ -265,7 +265,7 @@ export function Toggle({ label, checked, onChange, hint }: { label: string; chec
     <label className="flex items-center justify-between gap-3 text-xs font-semibold cursor-pointer">
       <span className="text-white/75">
         {label}
-        {hint && <span className="block text-[10px] font-normal text-white/45">{hint}</span>}
+        {hint && <span className="block text-xs font-normal text-white/70">{hint}</span>}
       </span>
       <span className="relative inline-flex shrink-0">
         <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />

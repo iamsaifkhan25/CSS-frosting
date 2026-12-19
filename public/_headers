@@ -1,0 +1,4 @@
+# Preset share images are exported without a file extension, so set the type.
+/presets/*/opengraph-image
+  Content-Type: image/png
+  Cache-Control: public, max-age=86400
