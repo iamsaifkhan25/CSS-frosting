@@ -1,21 +1,22 @@
 {
+  // Static export in ./out served as Worker static assets, plus a small
+  // donation API (worker/index.ts) that only runs for /api/*.
+  // Build with `npm run build`, deploy with `npm run deploy`.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "css-frosting",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-06-12",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": ".open-next/assets"
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
-  "observability": {
-    "enabled": true
-  },
-  "vars": {
-    "NEXT_PUBLIC_SUPABASE_URL": "https://aggeyfqtuvghqgkodooz.supabase.co",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnZ2V5ZnF0dXZnaHFna29kb296Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExOTQyNTksImV4cCI6MjA5Njc3MDI1OX0.7K6lKmRng1hc_MUko6ELVjGY6APO8PpBv-VZx-Lghxg",
-    "NEXT_PUBLIC_RAZORPAY_KEY_ID": "rzp_live_T0Nw1fEYYo8OtR",
-    "NEXT_PUBLIC_APP_URL": "http://localhost:3000"
-  }
+  // Razorpay/Turnstile keys are set in the Cloudflare dashboard (or with
+  // `wrangler secret put`), never here. keep_vars stops a deploy from wiping
+  // plain-text dashboard variables such as RAZORPAY_KEY_ID.
+  "keep_vars": true,
+  // Workers Logs: where the structured, non-PII payment and webhook logs land.
+  "observability": { "enabled": true }
 }

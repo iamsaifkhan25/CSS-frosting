@@ -2,16 +2,16 @@ import type { Metadata } from 'next'
 import HomeClient from './home-client'
 
 export const metadata: Metadata = {
-  title: "CSS Glassmorphic & Gradient Generator | Real-Time UI Exporter",
-  description: "Generate high-performance frosted glass styles and translucent layouts with our free CSS generator. Customize background alpha channels, shadows, gradients, and blurs.",
+  title: "CSS Frosting | Free Glassmorphism Generator & Analyzer",
+  description: "Design frosted-glass UI on real components, check text contrast, and export CSS, Tailwind, React or styled-components. Free, no sign-up.",
   alternates: {
     canonical: 'https://cssfrosting.com',
   },
   openGraph: {
     type: 'website',
     url: 'https://cssfrosting.com',
-    title: 'CSS Glassmorphic & Gradient Generator | Real-Time UI Exporter',
-    description: 'Generate high-performance frosted glass styles and translucent layouts with our free CSS generator. Customize background alpha channels, shadows, gradients, and blurs.',
+    title: 'CSS Frosting | Free Glassmorphism Generator & Analyzer',
+    description: 'Design frosted-glass UI on real components, check text contrast, and export CSS, Tailwind, React or styled-components. Free, no sign-up.',
     images: [
       {
         url: 'https://cssfrosting.com/og-image.png',
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CSS Glassmorphic & Gradient Generator | Real-Time UI Exporter',
-    description: 'Generate high-performance frosted glass styles and translucent layouts with our free CSS generator. Customize background alpha channels, shadows, gradients, and blurs.',
+    title: 'CSS Frosting | Free Glassmorphism Generator & Analyzer',
+    description: 'Design frosted-glass UI on real components, check text contrast, and export CSS, Tailwind, React or styled-components. Free, no sign-up.',
     images: ['https://cssfrosting.com/og-image.png'],
   }
 }
@@ -41,7 +41,7 @@ export default function Page() {
             "@type": "WebApplication",
             "name": "CSS Frosting",
             "url": "https://cssfrosting.com",
-            "description": "A developer-centric web utility to generate and export CSS/Tailwind glassmorphic styling codes in real time.",
+            "description": "A free tool to design glassmorphism UI and export it as CSS, Tailwind, React or styled-components.",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "All",
             "browserRequirements": "Requires HTML5 backdrop-filter support.",

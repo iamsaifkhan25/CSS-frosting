@@ -23,11 +23,11 @@ export default function ProjectsClient() {
             <Layers className="w-3.5 h-3.5 text-cyan-400" />
             <span>Developer Network Products</span>
           </div>
-          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
             Other Projects
-          </h2>
+          </h1>
           <p className="text-sm md:text-base text-white/55 leading-relaxed">
-            Discover other high-performance visual studios built by our development team. We create tools designed to run directly in the client, keeping you in charge of your workspace.
+            Other tools I have built. Like CSS Frosting, they run directly in your browser, so your data stays with you.
           </p>
         </div>
 

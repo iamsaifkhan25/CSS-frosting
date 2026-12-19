@@ -2,16 +2,16 @@ import type { Metadata } from 'next'
 import PresetsClient from './presets-client'
 
 export const metadata: Metadata = {
-  title: "Premium Glassmorphism Presets & Layouts | CSS Frosting",
-  description: "Unlock professional, pre-built glassmorphic layouts including dashboard sidebars, pricing grids, and transactional checkout cards. Export HTML/CSS instantly.",
+  title: "Free Glassmorphism Presets | CSS Frosting",
+  description: "Twelve free glassmorphism presets, from a simple frosted card to dashboards and pricing tables. Copy the CSS or customize every value in the generator.",
   alternates: {
     canonical: 'https://cssfrosting.com/presets',
   },
   openGraph: {
     type: 'website',
     url: 'https://cssfrosting.com/presets',
-    title: 'Premium Glassmorphism Presets & Layouts | CSS Frosting',
-    description: 'Unlock professional, pre-built glassmorphic layouts including dashboard sidebars, pricing grids, and transactional checkout cards. Export HTML/CSS instantly.',
+    title: 'Free Glassmorphism Presets | CSS Frosting',
+    description: 'Twelve free glassmorphism presets, from a simple frosted card to dashboards and pricing tables. Copy the CSS or customize every value in the generator.',
     images: [
       {
         url: 'https://cssfrosting.com/og-image.png',
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Premium Glassmorphism Presets & Layouts | CSS Frosting',
-    description: 'Unlock professional, pre-built glassmorphic layouts including dashboard sidebars, pricing grids, and transactional checkout cards. Export HTML/CSS instantly.',
+    title: 'Free Glassmorphism Presets | CSS Frosting',
+    description: 'Twelve free glassmorphism presets, from a simple frosted card to dashboards and pricing tables. Copy the CSS or customize every value in the generator.',
     images: ['https://cssfrosting.com/og-image.png'],
   }
 }

@@ -1,121 +1,90 @@
-# CSS Frosting ❄️
+# CSS Frosting
 
-**CSS Frosting (v2.0)** is a premium, developer-first platform designed to create, test, and export high-performance, GPU-accelerated glassmorphism layouts and styling properties. Built using Next.js 16 (App Router), React 19, and Tailwind CSS v4, it provides a comprehensive design canvas and evaluation environment.
+A free, open-source toolkit for designing **glassmorphism** UI. Tune the effect on real components, check text contrast, and copy the result as CSS, Tailwind, React or styled-components.
 
----
+**Live:** [cssfrosting.com](https://cssfrosting.com) · The tools run entirely in the browser: no accounts, no database. A small Cloudflare Worker handles optional support payments.
 
-## 🚀 Features
+![Generator](docs/screenshots/generator.jpg)
 
-### 1. Frosting Canvas (Generator)
-An interactive real-time editor featuring design controllers for all aspects of glassmorphism styling:
-* **Dynamic Sliders**: Background opacity, backdrop filter blur, element saturation, border width, border opacity, and box-shadow elevation.
-* **Component Playground**: Toggle live styling across multiple component views (e.g., credit card, dashboard sidebar, mock app window, and modal).
-* **Multi-Framework Exporter**: Instantly copy styles formatted for:
-  * Vanilla CSS
-  * Tailwind CSS (features an compiler that translates complex space-separated CSS attributes into Tailwind v4 arbitrary syntax, e.g., `bg-[linear-gradient(135deg,_rgba(255,_255,_255,_0.1)_...)]`)
-  * Styled-Components (React)
-  * React Inline Styles
+## What's inside
 
-### 2. Premium Presets Gallery
-A curated catalog of production-ready glassmorphic UI presets:
-* **Interactive Previews**: Component-specific mockups reflecting the actual styles (Glass Credit Card, Premium Glass Modal, Navigation Sidebars, etc.).
-* **Commercial Usage License**: Standard and premium license configurations allowing lifetime usage in personal and corporate projects.
-* **All-Access Pass**: Immediate unlocking of all premium styles and features via Stripe or Razorpay.
+| Tool | What it does |
+| --- | --- |
+| **Generator** (`/generator`) | Sliders or exact values for tint, fill opacity, gradient sheen, blur, saturation, edge, radius, shadow and grain. Previews on 12 components (card, login modal, sidebar, navbar, pricing, dashboard…) over 4 backdrops, in free, mobile, tablet and desktop viewports. |
+| **Presets** (`/presets`) | 12 hand-tuned starting points rendered live with the real templates. Copy the CSS or open any preset in the generator. |
+| **Analyzer** (`/analyzer`) | Paste CSS, Tailwind classes or a styled-components block. You get a score, a checklist, a live preview, suggestions and an estimated WCAG text contrast. |
 
-### 3. Glassmorphism Code Analyzer (Verifier) (New ✨)
-A diagnostic code verifier where developers can input custom CSS, Tailwind utility classes, or styled-components code:
-* **Automated Checking Engine**: Validates inputs against structural rules:
-  1. *Alpha Transparency Check*: Background color opacity is between `0.05` and `0.40`.
-  2. *Backdrop Blur Check*: Presence of `backdrop-filter: blur(...)`.
-  3. *Refraction Border Check*: Subtle, low-opacity border strokes simulating light reflection.
-  4. *Elevation Shadow Check*: Elevated drop shadows to separate glass from backgrounds.
-* **Compliance Scoring**: Calculates a dynamic percentage score with clear compliance checklists.
-* **Live Sandbox Render**: Instantly renders user code into an interactive card against a variety of dynamic animated backgrounds.
-* **Beta Access**: Free 180-day limited trial, unlockable lifetime access via standalone pass or the Ultimate Mega Bundle.
+Other features:
 
----
+- **Five export formats:** CSS (with an optional `@supports` fallback), Tailwind v4 arbitrary values, React inline styles, styled-components, and CSS custom properties. Grain is exported as a `::before` layer.
+- **Share links:** the whole design is encoded in the URL hash.
+- **My presets:** save styles to `localStorage`.
+- **Accessibility:** a contrast estimate on every preview, keyboard-operable colour picker and sliders, pointer events for touch, `prefers-reduced-motion` support, and a preview-first layout on mobile.
 
-## 🛠️ Technology Stack
+| Presets | Analyzer | Mobile |
+| --- | --- | --- |
+| ![Presets](docs/screenshots/presets.jpg) | ![Analyzer](docs/screenshots/analyzer.jpg) | ![Mobile generator](docs/screenshots/mobile.jpg) |
 
-* **Frontend**: Next.js 16 (App Router), React 19, Tailwind CSS v4, Lucide Icons.
-* **Backend & Auth**: Supabase (PostgreSQL, Client Session Authentication).
-* **Payment Gateways**: Stripe and Razorpay (PCI-DSS compliant SDKs and secure API routes).
-* **Hosting & Runtime**: OpenNext + Cloudflare Workers / Pages.
+## How it works
 
----
-
-## ⚙️ Environment Configuration
-
-To run CSS Frosting locally, create a `.env.local` file in the root directory and configure the following variables:
-
-```bash
-# Supabase Configuration
-NEXT_PUBLIC_SUPABASE_URL=https://your-supabase-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-
-# Stripe Gateway API Configuration
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-
-# Razorpay Gateway API Configuration
-RAZORPAY_KEY_ID=rzp_test_...
-RAZORPAY_KEY_SECRET=your_razorpay_secret
-
-# Application Deployment URL
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+src/lib/glass.ts          pure engine: params → declarations → 5 exporters,
+                          CSS/Tailwind parsing, analyzer scoring, WCAG contrast,
+                          share-link codec (no React, fully unit-tested)
+src/lib/presets.ts        presets as parameter sets + template catalogue
+src/lib/tailwind-palette.ts  generated from tailwindcss/theme.css (npm run gen:palette)
+src/components/glass/     GlassTemplate (12 previews), CanvasBackground, FitToBox
+src/components/generator/ ControlPanel, ExportPanel, form fields
+src/app/                  Next.js App Router pages, statically exported
+src/lib/donations.ts      browser side of the Razorpay support flow
+worker/                   Cloudflare Worker: static assets + /api/* payment endpoints
 ```
 
-> [!WARNING]
-> Keep your `.env.local` file private. It is automatically ignored by `.gitignore` and must never be committed to public repositories.
+Design decisions:
 
----
+- **One source of truth.** A preset is a set of parameters, not a CSS string. The preview, the gallery and every exporter are derived from the same parameters, so the copied code always matches what you see.
+- **A small Tailwind interpreter.** The analyzer can't compile classes you paste in at runtime. Instead it maps classes such as `bg-cyan-500/10`, `backdrop-blur-xl` or `shadow-[0_8px_32px_…]` to real CSS, using the Tailwind v4 palette converted from OKLCH, and previews the result as inline styles.
+- **Scoring.** Backdrop blur scores 40, a translucent fill (alpha below about 0.85) 30, a translucent border 15 and a shadow 15. The analyzer understands `rgb(r g b / a)`, hex alpha and `color-mix()`, and adds notes that don't affect the score, such as a missing `-webkit-` prefix or a very large blur.
+- **Contrast.** The fill colour is alpha-composited over the backdrop's average colour, then compared with white and black text using WCAG 2.1 relative luminance.
+- **Static by design.** `output: 'export'` produces plain HTML/CSS/JS in `out/`, served as Cloudflare Worker static assets. The contact form posts straight from the browser to FormSubmit.
+- **Payments without a database.** The Worker only runs for `/api/*`. It creates a USD Razorpay order after a Cloudflare Turnstile check, and hands the browser an HMAC-signed, expiring *order context*. Verification checks Checkout's signature, then asks Razorpay whether the payment was actually captured. A signed webhook writes one non-PII log line per event. Razorpay stays the ledger. See [docs/RAZORPAY_DONATIONS.md](docs/RAZORPAY_DONATIONS.md).
 
-## 📦 Getting Started
+### History
 
-### 1. Install Dependencies
+v2 was a small SaaS, with Supabase auth, Razorpay checkout and paid presets and analyzer. I rebuilt it as a free portfolio project: the database and accounts are gone, everything is unlocked, the tools were rewritten around the shared engine, and payments became optional contributions. The SaaS version is preserved under the `v2-saas` git tag.
+
+## Tech stack
+
+Next.js 16 (App Router, static export), React 19, TypeScript, Tailwind CSS v4, lucide-react. Tested with Vitest and Playwright. Hosted on Cloudflare.
+
+## Running locally
+
+No environment variables are needed for the site itself.
+
 ```bash
 npm install
+npm run dev          # http://localhost:3000
 ```
 
-### 2. Set Up Database Schema
-Apply the database schema locally or in your Supabase project using the queries in [schema.sql](file:///C:/Users/iamsa/Documents/VS%20Codes/CSSfrosting/schema.sql). This configures:
-* User profiles and permissions tracking.
-* The `products` catalog defining presets packages, analyzer trial records, and the Ultimate Mega Bundle.
-* Purchase records associating users with purchased products (`glass-premium-presets`, `glass-analyzer`, `glass-mega-bundle`).
+| Script | |
+| --- | --- |
+| `npm run build` | Static export to `out/` |
+| `npm run preview` | Serve `out/` on http://localhost:4173 (no API, so Support shows "payments off") |
+| `npm run dev:worker` | Build, then run the real Worker and API on http://localhost:8787 with `wrangler dev`. Copy `.dev.vars.example` to `.dev.vars` first. |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm test` | Unit tests for the engine, presets, form validation and the payment Worker (Vitest) |
+| `npm run test:e2e` | Browser smoke tests against `out/` (Playwright, desktop + mobile). Run `npm run build` first. |
+| `npm run deploy` | Build, then `wrangler deploy` to Cloudflare |
 
-### 3. Run the Local Dev Server
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser to test the local workspace.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build and e2e on every push and pull request.
 
-### 4. Code Quality & Formatting
-Run the linter to verify syntax correctness:
-```bash
-npm run lint
-```
+## Configuration
 
----
+Site-wide settings live in [`src/lib/site.ts`](src/lib/site.ts):
 
-## ☁️ Production Deployment
+- `cloudflareAnalyticsToken`: optional Cloudflare Web Analytics beacon token. It's cookie-free, so leave it empty if you enable automatic setup in the Cloudflare dashboard.
+- `contactEmail`, `sourceUrl`.
 
-The project is configured for serverless deployment using **OpenNext** and **Cloudflare Wrangler**.
+The `www` → apex redirect is a Cloudflare Redirect Rule, because static exports can't define redirects.
 
-### Build for Cloudflare
-```bash
-npm run build:cf
-```
-
-### Deploy to Production
-```bash
-npm run deploy:cf
-```
-
----
-
-## 📄 Licensing & Security
-
-* **Licensing**: Premium assets downloaded are covered under a lifetime royalty-free commercial license.
-* **Privacy**: All credentials, payment cards, and user database profiles are secured with SSL tokenization and PCI-DSS compliance frameworks. No private payment details are ever persisted on our servers.
+Payment keys are Worker secrets, never files in the repo. The setup (Razorpay keys, webhook, Turnstile, Cloudflare variables) is in [docs/RAZORPAY_DONATIONS.md](docs/RAZORPAY_DONATIONS.md).

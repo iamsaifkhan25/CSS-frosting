@@ -1,12 +1,12 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
+import { SITE } from '@/lib/site'
+
+// Required for metadata routes under `output: 'export'`.
+export const dynamic = 'force-static'
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: '/api/',
-    },
-    sitemap: 'https://cssfrosting.com/sitemap.xml',
+    rules: { userAgent: '*', allow: '/' },
+    sitemap: `${SITE.url}/sitemap.xml`,
   }
 }
