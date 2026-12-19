@@ -46,3 +46,7 @@ next-env.d.ts
 # wrangler
 /.wrangler/
 
+
+# test output
+/test-results/
+/playwright-report/

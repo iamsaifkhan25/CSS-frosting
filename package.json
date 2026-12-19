@@ -8,9 +8,10 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "preview": "npx --yes serve out",
+    "preview": "serve out -l 4173",
     "deploy": "npm run build && wrangler deploy",
-    "gen:palette": "node scripts/gen-tailwind-palette.mjs"
+    "gen:palette": "node scripts/gen-tailwind-palette.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "lucide-react": "^1.17.0",
@@ -19,12 +20,14 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16.5.3",
+    "serve": "^14.2.8",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite": "^8.4.4",

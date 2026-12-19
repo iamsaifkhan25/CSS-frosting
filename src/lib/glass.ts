@@ -616,9 +616,32 @@ function splitTopLevel(input: string, sep: string): string[] {
 export function parseDeclarations(code: string): Record<string, string> {
   let body = code.replace(/\/\*[\s\S]*?\*\//g, '')
   const template = body.match(/`([\s\S]*?)`/)
-  if (template) body = template[1]
-  const block = body.match(/\{([\s\S]*?)\}/)
-  if (block) body = block[1]
+  if (template) {
+    body = template[1]
+  } else {
+    // `.selector { … }`: take the first rule's body, matching braces so that
+    // nested rules don't cut it short.
+    const open = body.indexOf('{')
+    if (open !== -1) {
+      let depth = 0
+      let close = body.length
+      for (let i = open; i < body.length; i++) {
+        if (body[i] === '{') depth++
+        else if (body[i] === '}' && --depth === 0) {
+          close = i
+          break
+        }
+      }
+      body = body.slice(open + 1, close)
+    }
+  }
+  // Drop nested rules such as `&::before { … }`; only the element's own
+  // declarations are analysed.
+  let prev
+  do {
+    prev = body
+    body = body.replace(/[^;{}]*\{[^{}]*\}/g, '')
+  } while (body !== prev)
   const out: Record<string, string> = {}
   for (const raw of splitTopLevel(body.replace(/^\s*\/\/.*$/gm, ''), ';')) {
     const idx = raw.indexOf(':')

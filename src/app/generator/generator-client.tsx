@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Eye, Link2 } from 'lucide-react'
 import CanvasBackground from '@/components/glass/CanvasBackground'
+import FitToBox from '@/components/glass/FitToBox'
 import GlassTemplate from '@/components/glass/GlassTemplate'
 import ControlPanel from '@/components/generator/ControlPanel'
 import ExportPanel, { useCopy } from '@/components/generator/ExportPanel'
@@ -193,7 +194,7 @@ export default function GeneratorClient() {
             </div>
 
             {/* Canvas */}
-            <div className="flex-1 relative overflow-hidden flex items-center justify-center p-4 lg:p-8">
+            <div className="flex-1 min-h-0 relative overflow-hidden flex items-center justify-center px-4 pt-4 pb-11 lg:p-8">
               <CanvasBackground theme={canvas} />
               <div
                 style={{ width: size.width, height: size.height, maxWidth: '100%', maxHeight: '100%' }}
@@ -202,7 +203,9 @@ export default function GeneratorClient() {
                 <span className="hidden lg:block absolute -top-5 left-0 text-[10px] font-mono text-white/45">
                   {size.width} × {size.height}
                 </span>
-                <GlassTemplate key={template} template={template} style={style} noise={params.noise} editable />
+                <FitToBox>
+                  <GlassTemplate key={template} template={template} style={style} noise={params.noise} editable />
+                </FitToBox>
               </div>
               <div
                 className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-[10px] text-white/75 backdrop-blur"
