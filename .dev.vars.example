@@ -1,0 +1,17 @@
+# Copy to .dev.vars for `npm run dev:worker`. Never commit .dev.vars.
+# Use Razorpay TEST mode keys locally (they start with rzp_test_).
+RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxxxx
+RAZORPAY_KEY_SECRET=replace-me
+RAZORPAY_WEBHOOK_SECRET=replace-me-with-a-different-random-string
+
+# Cloudflare's always-pass Turnstile test keys:
+# https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# Optional. Comma-separated exact origins allowed to call the payment API.
+# When unset, only the site's own origin is accepted.
+# ALLOWED_ORIGINS=http://localhost:8787
+
+# Optional. Upper limit per contribution, in cents (default 100000 = $1,000).
+# RAZORPAY_MAX_DONATION_CENTS=100000

@@ -1,12 +1,22 @@
 {
-  // Serves the static export in ./out as Cloudflare Worker static assets.
-  // No server code: build with `npm run build`, deploy with `npm run deploy`.
+  // Static export in ./out served as Worker static assets, plus a small
+  // donation API (worker/index.ts) that only runs for /api/*.
+  // Build with `npm run build`, deploy with `npm run deploy`.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "css-frosting",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Razorpay/Turnstile keys are set in the Cloudflare dashboard (or with
+  // `wrangler secret put`), never here. keep_vars stops a deploy from wiping
+  // plain-text dashboard variables such as RAZORPAY_KEY_ID.
+  "keep_vars": true,
+  // Workers Logs: where the structured, non-PII payment and webhook logs land.
+  "observability": { "enabled": true }
 }

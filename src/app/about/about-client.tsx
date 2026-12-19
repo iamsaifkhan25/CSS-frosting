@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Sparkles, Mail, Send, CheckCircle2, ShieldCheck, Cpu, Layers, Heart } from 'lucide-react'
+import Link from 'next/link'
 import Footer from '@/components/Footer'
 import { GithubIcon } from '@/components/icons'
 import { sendFeedback } from '@/lib/feedback'
@@ -85,8 +86,8 @@ export default function AboutClient() {
                 and exports code for the stack you actually use.
               </p>
               <p className="text-xs md:text-sm text-white/70 leading-relaxed">
-                It started as a small paid product with accounts and premium presets. I have since rebuilt it as a free, static site:
-                every preset is unlocked, there are no accounts, and there is no server.
+                It started as a small paid product with accounts and premium presets. I have since rebuilt it as a free site: every
+                preset is unlocked, there are no accounts and no database, and the only server code is an optional support checkout.
               </p>
             </section>
 
@@ -143,30 +144,27 @@ export default function AboutClient() {
               </h2>
               <p className="text-xs md:text-sm text-white/70 leading-relaxed">
                 No accounts, no cookies and no ads. Your designs never leave your browser. The only data that reaches anyone is a message
-                you choose to send through the form, and anonymous page-view counts from Cloudflare Web Analytics.
+                you choose to send through the form, anonymous page-view counts from Cloudflare Web Analytics, and, if you chip in, the
+                payment you make through Razorpay.
               </p>
             </section>
 
-            {SITE.supportUrl && (
-              <section className="bg-gradient-to-br from-pink-500/10 to-purple-500/10 border border-pink-500/20 rounded-2xl p-6 md:p-8 space-y-3">
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Heart className="w-5 h-5 text-pink-400" />
-                  Support the project
-                </h2>
-                <p className="text-xs md:text-sm text-white/70 leading-relaxed">
-                  CSS Frosting is free and will stay that way. If it saved you some time, you can chip in whatever you like.
-                </p>
-                <a
-                  href={SITE.supportUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-white text-black hover:bg-white/90 font-bold text-xs rounded-xl px-4 py-2"
-                >
-                  <Heart className="w-3.5 h-3.5" />
-                  Support CSS Frosting
-                </a>
-              </section>
-            )}
+            <section className="bg-gradient-to-br from-pink-500/10 to-purple-500/10 border border-pink-500/20 rounded-2xl p-6 md:p-8 space-y-3">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <Heart className="w-5 h-5 text-pink-400" />
+                Support the project
+              </h2>
+              <p className="text-xs md:text-sm text-white/70 leading-relaxed">
+                CSS Frosting is free and will stay that way. If it saved you some time, you can chip in whatever you like.
+              </p>
+              <Link
+                href="/support"
+                className="inline-flex items-center gap-2 bg-white text-black hover:bg-white/90 font-bold text-xs rounded-xl px-4 py-2"
+              >
+                <Heart className="w-3.5 h-3.5" />
+                Support CSS Frosting
+              </Link>
+            </section>
           </div>
 
           {/* Right Side: The Contact / Feedback Form */}

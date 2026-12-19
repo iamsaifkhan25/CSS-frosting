@@ -10,11 +10,6 @@ export const SITE = {
   /** Public source code. */
   sourceUrl: 'https://github.com/iamsaifkhan25/CSS-frosting',
   /**
-   * Hosted "pay what you want" page (Razorpay Payment Page), e.g.
-   * https://rzp.io/rzp/your-page. The Support buttons stay hidden while empty.
-   */
-  supportUrl: '',
-  /**
    * Cloudflare Web Analytics beacon token (cookie-free). Leave empty if the site
    * is proxied by Cloudflare and analytics is enabled with automatic setup in the
    * dashboard; set it to inject the beacon script manually.

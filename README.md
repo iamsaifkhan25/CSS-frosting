@@ -2,7 +2,7 @@
 
 A free, open-source toolkit for designing **glassmorphism** UI. Tune the effect on real components, check text contrast, and copy the result as CSS, Tailwind, React or styled-components.
 
-**Live:** [cssfrosting.com](https://cssfrosting.com) · Runs entirely in the browser: no accounts, no backend.
+**Live:** [cssfrosting.com](https://cssfrosting.com) · The tools run entirely in the browser: no accounts, no database. A small Cloudflare Worker handles optional support payments.
 
 ![Generator](docs/screenshots/generator.jpg)
 
@@ -36,6 +36,8 @@ src/lib/tailwind-palette.ts  generated from tailwindcss/theme.css (npm run gen:p
 src/components/glass/     GlassTemplate (12 previews), CanvasBackground, FitToBox
 src/components/generator/ ControlPanel, ExportPanel, form fields
 src/app/                  Next.js App Router pages, statically exported
+src/lib/donations.ts      browser side of the Razorpay support flow
+worker/                   Cloudflare Worker: static assets + /api/* payment endpoints
 ```
 
 Design decisions:
@@ -45,10 +47,11 @@ Design decisions:
 - **Scoring.** Backdrop blur scores 40, a translucent fill (alpha below about 0.85) 30, a translucent border 15 and a shadow 15. The analyzer understands `rgb(r g b / a)`, hex alpha and `color-mix()`, and adds notes that don't affect the score, such as a missing `-webkit-` prefix or a very large blur.
 - **Contrast.** The fill colour is alpha-composited over the backdrop's average colour, then compared with white and black text using WCAG 2.1 relative luminance.
 - **Static by design.** `output: 'export'` produces plain HTML/CSS/JS in `out/`, served as Cloudflare Worker static assets. The contact form posts straight from the browser to FormSubmit.
+- **Payments without a database.** The Worker only runs for `/api/*`. It creates a USD Razorpay order after a Cloudflare Turnstile check, and hands the browser an HMAC-signed, expiring *order context*. Verification checks Checkout's signature, then asks Razorpay whether the payment was actually captured. A signed webhook writes one non-PII log line per event. Razorpay stays the ledger. See [docs/RAZORPAY_DONATIONS.md](docs/RAZORPAY_DONATIONS.md).
 
 ### History
 
-v2 was a small SaaS, with Supabase auth, Razorpay checkout and paid presets and analyzer. I rebuilt it as a free, static portfolio project: the backend is gone, everything is unlocked, and the tools were rewritten around the shared engine. The SaaS version is preserved under the `v2-saas` git tag.
+v2 was a small SaaS, with Supabase auth, Razorpay checkout and paid presets and analyzer. I rebuilt it as a free portfolio project: the database and accounts are gone, everything is unlocked, the tools were rewritten around the shared engine, and payments became optional contributions. The SaaS version is preserved under the `v2-saas` git tag.
 
 ## Tech stack
 
@@ -56,7 +59,7 @@ Next.js 16 (App Router, static export), React 19, TypeScript, Tailwind CSS v4, l
 
 ## Running locally
 
-No environment variables are needed.
+No environment variables are needed for the site itself.
 
 ```bash
 npm install
@@ -66,9 +69,10 @@ npm run dev          # http://localhost:3000
 | Script | |
 | --- | --- |
 | `npm run build` | Static export to `out/` |
-| `npm run preview` | Serve `out/` on http://localhost:4173 |
+| `npm run preview` | Serve `out/` on http://localhost:4173 (no API, so Support shows "payments off") |
+| `npm run dev:worker` | Build, then run the real Worker and API on http://localhost:8787 with `wrangler dev`. Copy `.dev.vars.example` to `.dev.vars` first. |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
-| `npm test` | Unit tests for the engine, presets and form validation (Vitest) |
+| `npm test` | Unit tests for the engine, presets, form validation and the payment Worker (Vitest) |
 | `npm run test:e2e` | Browser smoke tests against `out/` (Playwright, desktop + mobile). Run `npm run build` first. |
 | `npm run deploy` | Build, then `wrangler deploy` to Cloudflare |
 
@@ -78,8 +82,9 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build and e2e 
 
 Site-wide settings live in [`src/lib/site.ts`](src/lib/site.ts):
 
-- `supportUrl`: a "pay what you want" link (for example a Razorpay Payment Page). The Support buttons stay hidden while it's empty.
 - `cloudflareAnalyticsToken`: optional Cloudflare Web Analytics beacon token. It's cookie-free, so leave it empty if you enable automatic setup in the Cloudflare dashboard.
 - `contactEmail`, `sourceUrl`.
 
 The `www` → apex redirect is a Cloudflare Redirect Rule, because static exports can't define redirects.
+
+Payment keys are Worker secrets, never files in the repo. The setup (Razorpay keys, webhook, Turnstile, Cloudflare variables) is in [docs/RAZORPAY_DONATIONS.md](docs/RAZORPAY_DONATIONS.md).

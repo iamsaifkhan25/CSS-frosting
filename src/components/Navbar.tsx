@@ -58,17 +58,14 @@ export default function Navbar() {
           >
             <GithubIcon className="w-4 h-4" />
           </a>
-          {SITE.supportUrl && (
-            <a
-              href={SITE.supportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white text-black hover:bg-white/90 font-semibold px-4 py-2 rounded-full text-xs transition-colors flex items-center gap-1.5"
-            >
-              <Heart className="w-3.5 h-3.5" />
-              Support
-            </a>
-          )}
+          <Link
+            href="/support"
+            aria-current={pathname === '/support' ? 'page' : undefined}
+            className="bg-white text-black hover:bg-white/90 font-semibold px-4 py-2 rounded-full text-xs transition-colors flex items-center gap-1.5"
+          >
+            <Heart className="w-3.5 h-3.5" />
+            Support
+          </Link>
         </div>
 
         <button
@@ -113,17 +110,14 @@ export default function Navbar() {
               <GithubIcon className="w-3.5 h-3.5" />
               Source
             </a>
-            {SITE.supportUrl && (
-              <a
-                href={SITE.supportUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 bg-white text-black py-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5"
-              >
-                <Heart className="w-3.5 h-3.5" />
-                Support
-              </a>
-            )}
+            <Link
+              href="/support"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex-1 bg-white text-black py-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5"
+            >
+              <Heart className="w-3.5 h-3.5" />
+              Support
+            </Link>
           </div>
         </div>
       )}

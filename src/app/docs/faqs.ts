@@ -31,6 +31,6 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Is it free?',
-    a: 'Yes, every feature and preset is free and there is nothing to unlock. If the tool saves you time, there is an optional link to support the project.',
+    a: 'Yes, every feature and preset is free and there is nothing to unlock. If the tool saves you time, you can chip in on the optional Support page.',
   },
 ]

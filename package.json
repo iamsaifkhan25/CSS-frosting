@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "preview": "serve out -l 4173",
+    "dev:worker": "next build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "gen:palette": "node scripts/gen-tailwind-palette.mjs",
     "test:e2e": "playwright test"

@@ -34,6 +34,11 @@ export default function TermsPage() {
           Every feature is free. Supporting the project is a voluntary contribution that doesn&apos;t unlock anything and isn&apos;t a
           purchase of goods or services.
         </p>
+        <p>
+          Contributions are charged in US dollars and processed by Razorpay, whose terms also apply to the payment. Your bank may convert
+          the amount and add its own fees. If you were charged by mistake, for example twice, email me with the Razorpay payment ID and
+          I&apos;ll look into refunding it through Razorpay.
+        </p>
       </section>
 
       <section>

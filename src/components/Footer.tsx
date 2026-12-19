@@ -54,17 +54,13 @@ export default function Footer() {
               <GithubIcon className="w-3.5 h-3.5" />
               Source
             </a>
-            {SITE.supportUrl && (
-              <a
-                href={SITE.supportUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-white/70 hover:text-white bg-white/5 border border-white/10 rounded-lg px-3 py-1.5"
-              >
-                <Heart className="w-3.5 h-3.5" />
-                Support
-              </a>
-            )}
+            <Link
+              href="/support"
+              className="inline-flex items-center gap-1.5 text-xs text-white/70 hover:text-white bg-white/5 border border-white/10 rounded-lg px-3 py-1.5"
+            >
+              <Heart className="w-3.5 h-3.5" />
+              Support
+            </Link>
           </div>
         </div>
 
