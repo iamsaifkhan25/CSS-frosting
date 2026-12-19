@@ -19,7 +19,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Can I use the generated code in commercial projects?',
-    a: 'Yes. The CSS you generate is yours to use in any project, personal or commercial, with no attribution required. The site\u2019s own source code is on GitHub.',
+    a: 'Yes. The CSS you generate is yours to use in any project, personal or commercial, with no attribution required.',
   },
   {
     q: 'Do I need an account?',

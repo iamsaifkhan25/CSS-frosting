@@ -163,18 +163,12 @@ export default function ContactClient() {
                 <span>Other ways to reach me</span>
               </h3>
               <p className="text-xs text-white/55 leading-relaxed">
-                Prefer email? Write to me directly. You can also open an issue on GitHub.
+                Prefer email? Write to me directly.
               </p>
               <div className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 text-xs">
                 <span className="text-white/50 block font-mono text-[9px] uppercase tracking-wider mb-0.5">Email</span>
                 <a href={`mailto:${SITE.contactEmail}`} className="text-purple-300 hover:text-purple-200 font-semibold underline break-all">
                   {SITE.contactEmail}
-                </a>
-              </div>
-              <div className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 text-xs">
-                <span className="text-white/50 block font-mono text-[9px] uppercase tracking-wider mb-0.5">GitHub issues</span>
-                <a href={`${SITE.sourceUrl}/issues`} target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:text-purple-200 font-semibold underline break-all">
-                  {SITE.sourceUrl.replace('https://', '')}/issues
                 </a>
               </div>
             </div>

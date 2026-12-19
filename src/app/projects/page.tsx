@@ -41,7 +41,7 @@ export default function Page() {
             "@type": "ItemPage",
             "name": "Other Projects",
             "url": "https://cssfrosting.com/projects",
-            "description": "A catalog of open-source, privacy-first web utilities created by our development team, including Open Study Deck.",
+            "description": "A catalog of free, privacy-first web utilities created by our development team, including Open Study Deck.",
             "mainEntity": {
               "@type": "ItemList",
               "itemListElement": [

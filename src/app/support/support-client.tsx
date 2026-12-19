@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, CheckCircle2, Coffee, Heart, Lock, Mail, ShieldCheck, Star } from 'lucide-react'
 import Footer from '@/components/Footer'
-import { GithubIcon } from '@/components/icons'
 import { SITE } from '@/lib/site'
 import {
   DONATION_TIERS,
@@ -133,7 +132,7 @@ export default function SupportClient() {
         currency: order.currency,
         order_id: order.orderId,
         name: SITE.name,
-        description: 'Support a free, open-source tool',
+        description: 'Support a free tool',
         theme: { color: '#18181b' },
         handler: (response: Parameters<typeof verifyWithRetry>[0]) => {
           verifying = true
@@ -348,17 +347,15 @@ export default function SupportClient() {
                   Other ways to help
                 </h2>
                 <p className="text-xs text-white/60 leading-relaxed">
-                  Star the repo, report a bug, or share a preset you made. It all helps just as much.
+                  Report a bug, suggest a feature, or share CSS Frosting with a friend. It all helps just as much.
                 </p>
-                <a
-                  href={SITE.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/contact"
                   className="inline-flex items-center gap-2 text-xs font-semibold text-white bg-white/5 border border-white/10 hover:bg-white/10 rounded-lg px-3 py-2"
                 >
-                  <GithubIcon className="w-3.5 h-3.5" />
-                  Star on GitHub
-                </a>
+                  <Mail className="w-3.5 h-3.5" />
+                  Send feedback
+                </Link>
               </div>
             </aside>
           </div>
@@ -377,7 +374,7 @@ function Unavailable() {
         Online payments are switched off right now
       </h2>
       <p className="text-xs text-white/60 leading-relaxed">
-        Thanks for wanting to help. Contributions can’t be taken at the moment, but starring the project or sending feedback helps a lot too.
+        Thanks for wanting to help. Contributions can’t be taken at the moment, but sending feedback helps a lot too.
       </p>
       <Link href="/contact" className="inline-flex items-center gap-2 text-xs font-semibold text-purple-300 hover:text-purple-200 underline">
         <Mail className="w-3.5 h-3.5" />

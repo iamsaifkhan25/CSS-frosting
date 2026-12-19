@@ -55,7 +55,7 @@ export default function HomeClient() {
         <div className="lg:col-span-7 flex flex-col space-y-6 text-left">
           <div className="inline-flex items-center space-x-2 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-xs font-semibold text-white/80 w-fit backdrop-blur-md shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
-            <span>Free &amp; open source</span>
+            <span>Free, no sign-up</span>
           </div>
 
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">

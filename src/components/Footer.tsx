@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { Heart, Layers } from 'lucide-react'
-import { GithubIcon } from './icons'
 import { SITE } from '@/lib/site'
 
 const COLUMNS = [
@@ -42,18 +41,9 @@ export default function Footer() {
             <span className="font-bold text-sm tracking-wider text-white uppercase">{SITE.name}</span>
           </Link>
           <p className="text-xs text-white/55 max-w-sm leading-relaxed">
-            A free, open-source toolkit for designing glassmorphism UI. Everything runs in your browser.
+            A free toolkit for designing glassmorphism UI. Everything runs in your browser.
           </p>
           <div className="flex gap-2">
-            <a
-              href={SITE.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-white/70 hover:text-white bg-white/5 border border-white/10 rounded-lg px-3 py-1.5"
-            >
-              <GithubIcon className="w-3.5 h-3.5" />
-              Source
-            </a>
             <Link
               href="/support"
               className="inline-flex items-center gap-1.5 text-xs text-white/70 hover:text-white bg-white/5 border border-white/10 rounded-lg px-3 py-1.5"

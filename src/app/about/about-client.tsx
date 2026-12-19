@@ -4,9 +4,7 @@ import { useState } from 'react'
 import { Sparkles, Mail, Send, CheckCircle2, ShieldCheck, Cpu, Layers, Heart } from 'lucide-react'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
-import { GithubIcon } from '@/components/icons'
 import { sendFeedback } from '@/lib/feedback'
-import { SITE } from '@/lib/site'
 
 export default function AboutClient() {
   const [formData, setFormData] = useState({
@@ -67,7 +65,7 @@ export default function AboutClient() {
             About <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">CSS Frosting</span>
           </h1>
           <p className="text-sm md:text-base text-white/55 leading-relaxed">
-            A free, open-source glassmorphism toolkit: a visual generator, a presets gallery and a code analyzer. It runs entirely in your browser.
+            A free glassmorphism toolkit: a visual generator, a presets gallery and a code analyzer. It runs entirely in your browser.
           </p>
         </div>
 
@@ -126,15 +124,6 @@ export default function AboutClient() {
                   React 19 and Tailwind CSS v4, served from Cloudflare&apos;s edge. Unit tests cover the engine.
                 </li>
               </ul>
-              <a
-                href={SITE.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-4 py-2"
-              >
-                <GithubIcon className="w-4 h-4" />
-                Read the source on GitHub
-              </a>
             </section>
 
             <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 space-y-4">

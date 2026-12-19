@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BookOpen, Heart, Layers, LayoutGrid, Menu, Paintbrush, Sparkles, X } from 'lucide-react'
-import { GithubIcon } from './icons'
 import { SITE } from '@/lib/site'
 
 const NAV_LINKS = [
@@ -48,16 +47,6 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2">
-          <a
-            href={SITE.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 rounded-full text-white/65 hover:text-white hover:bg-white/5 transition-colors"
-            aria-label="Source code on GitHub"
-            title="Source code on GitHub"
-          >
-            <GithubIcon className="w-4 h-4" />
-          </a>
           <Link
             href="/support"
             aria-current={pathname === '/support' ? 'page' : undefined}
@@ -101,15 +90,6 @@ export default function Navbar() {
             })}
           </nav>
           <div className="border-t border-white/10 pt-4 flex gap-3">
-            <a
-              href={SITE.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 bg-white/5 border border-white/10 text-white py-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5"
-            >
-              <GithubIcon className="w-3.5 h-3.5" />
-              Source
-            </a>
             <Link
               href="/support"
               onClick={() => setMobileMenuOpen(false)}

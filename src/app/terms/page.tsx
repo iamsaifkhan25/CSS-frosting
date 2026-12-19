@@ -20,15 +20,6 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>The site&apos;s source code</h2>
-        <p>
-          The source code of this website is published on <a href={SITE.sourceUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
-          You&apos;re welcome to read it and learn from it; reuse of the source itself is governed by the licence file in that repository,
-          if one is present.
-        </p>
-      </section>
-
-      <section>
         <h2>Free, with optional support</h2>
         <p>
           Every feature is free. Supporting the project is a voluntary contribution that doesn&apos;t unlock anything and isn&apos;t a
