@@ -1,8 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { Sparkles, Mail, Send, CheckCircle2, ShieldCheck, HelpCircle, Layers, Paintbrush, Code } from 'lucide-react'
+import { Sparkles, Mail, Send, CheckCircle2, ShieldCheck, Cpu, Layers, Heart } from 'lucide-react'
 import Footer from '@/components/Footer'
+import { GithubIcon } from '@/components/icons'
+import { sendFeedback } from '@/lib/feedback'
+import { SITE } from '@/lib/site'
 
 export default function AboutClient() {
   const [formData, setFormData] = useState({
@@ -27,27 +30,8 @@ export default function AboutClient() {
     setSubmitStatus({ type: null, message: '' })
 
     try {
-      const response = await fetch('/api/feedback', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          pageSource: 'About Us Page (CSS Frosting Focus)',
-        }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to submit feedback. Please try again.')
-      }
-
-      setSubmitStatus({
-        type: 'success',
-        message: data.message || 'Feedback submitted successfully! It has been routed to your inbox.',
-      })
+      await sendFeedback({ ...formData, pageSource: 'About page' })
+      setSubmitStatus({ type: 'success', message: 'Thanks for the feedback! It is on its way to my inbox.' })
       setFormData({ name: '', email: '', message: '' })
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.'
@@ -76,13 +60,13 @@ export default function AboutClient() {
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center space-x-2 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-xs font-semibold text-white/80 backdrop-blur-md shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-purple-400 fill-purple-400/20" />
-            <span>Visual Design Engine</span>
+            <span>Portfolio project</span>
           </div>
-          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
             About <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">CSS Frosting</span>
-          </h2>
+          </h1>
           <p className="text-sm md:text-base text-white/55 leading-relaxed">
-            Developing premium visual interfaces shouldn&apos;t require manual CSS calculations. We build clean, high-conversion visual editors to put design control back in your hands.
+            A free, open-source glassmorphism toolkit: a visual generator, a presets gallery and a code analyzer. It runs entirely in your browser.
           </p>
         </div>
 
@@ -90,64 +74,99 @@ export default function AboutClient() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Side: The Story */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Mission Card */}
-            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 space-y-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
-              <h3 className="text-xl font-bold text-white flex items-center space-x-2">
+            <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 space-y-4">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
                 <Layers className="w-5 h-5 text-purple-400" />
-                <span>The Mission: High-Fidelity UI Styling</span>
-              </h3>
+                Why it exists
+              </h2>
               <p className="text-xs md:text-sm text-white/70 leading-relaxed">
-                Most web styling generators are extremely basic. They restrict your preview canvas to a single static rectangle, forcing you to guess how a style will render on real components. They lack support for multi-layer shadows, sub-pixel lighting borders, and modern utility frameworks.
+                Most glassmorphism generators preview a single rectangle, so you are left guessing how the effect looks on a real interface.
+                CSS Frosting previews it on twelve realistic components (cards, forms, navbars, dashboards) over four different backdrops,
+                and exports code for the stack you actually use.
               </p>
               <p className="text-xs md:text-sm text-white/70 leading-relaxed">
-                We built <strong>CSS Frosting</strong> to bridge the gap between simple style sandboxes and production-ready code. Our workspace features an interactive multi-component design playground. Developers can instantly test frosted glass looks on mock application windows, pricing grids, credit cards, and navigation bars.
+                It started as a small paid product with accounts and premium presets. I have since rebuilt it as a free, static site:
+                every preset is unlocked, there are no accounts, and there is no server.
               </p>
-            </div>
+            </section>
 
-            {/* Core Values Card */}
-            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 space-y-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
-              <h3 className="text-lg font-bold text-white flex items-center space-x-2">
+            <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 space-y-4">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <Cpu className="w-5 h-5 text-cyan-400" />
+                Under the hood
+              </h2>
+              <ul className="space-y-3 text-xs md:text-sm text-white/70 leading-relaxed list-disc pl-4">
+                <li>
+                  <strong className="text-white">One engine, three tools.</strong> A pure TypeScript module turns a small set of parameters
+                  (tint, opacity, blur, edge, shadow, noise) into CSS declarations. The generator, the presets gallery and every exporter read
+                  from it, so the preview and the copied code can&apos;t drift apart.
+                </li>
+                <li>
+                  <strong className="text-white">Five export formats.</strong> Plain CSS (with an optional <code>@supports</code> fallback for
+                  browsers without backdrop-filter), Tailwind v4 arbitrary-value classes, React inline styles, styled-components and CSS custom properties.
+                  The noise texture is exported as a <code>::before</code> layer.
+                </li>
+                <li>
+                  <strong className="text-white">A tiny Tailwind interpreter.</strong> The analyzer can&apos;t rely on Tailwind compiling classes you
+                  paste at runtime, so it maps classes like <code>bg-cyan-500/10</code> or <code>backdrop-blur-xl</code> to real CSS using the
+                  Tailwind v4 palette (converted from OKLCH) and previews that.
+                </li>
+                <li>
+                  <strong className="text-white">Scoring and contrast.</strong> The analyzer weighs backdrop blur (40), a translucent fill (30),
+                  a light edge (15) and a shadow (15). It understands modern <code>rgb(r g b / a)</code> syntax and estimates WCAG text contrast by
+                  compositing the fill over the backdrop.
+                </li>
+                <li>
+                  <strong className="text-white">State in the URL.</strong> Generator settings are encoded in the link hash, so a design can be
+                  shared with a single URL, and &ldquo;My presets&rdquo; are kept in your browser&apos;s localStorage.
+                </li>
+                <li>
+                  <strong className="text-white">Static by design.</strong> Next.js App Router with <code>output: &apos;export&apos;</code>,
+                  React 19 and Tailwind CSS v4, served from Cloudflare&apos;s edge. Unit tests cover the engine.
+                </li>
+              </ul>
+              <a
+                href={SITE.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-4 py-2"
+              >
+                <GithubIcon className="w-4 h-4" />
+                Read the source on GitHub
+              </a>
+            </section>
+
+            <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 space-y-4">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-pink-400" />
-                <span>Local-First & Data Sovereign</span>
-              </h3>
+                Private by default
+              </h2>
               <p className="text-xs md:text-sm text-white/70 leading-relaxed">
-                We believe that utility web applications should act strictly as local calculators. Your visual coordinates, color palettes, shadow offsets, and canvas presets remain on your local system. 
+                No accounts, no cookies and no ads. Your designs never leave your browser. The only data that reaches anyone is a message
+                you choose to send through the form, and anonymous page-view counts from Cloudflare Web Analytics.
               </p>
-              <p className="text-xs md:text-sm text-white/70 leading-relaxed">
-                There are no invasive analytics trackers, no account walls for core features, and no database synchronization loops unless you choose to create a secure account. When you connect, your presets are saved securely using Supabase client authorization, putting you in absolute control of your digital workspace assets.
-              </p>
-            </div>
+            </section>
 
-            {/* Key Engine Features */}
-            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 space-y-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
-              <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                <HelpCircle className="w-5 h-5 text-cyan-400" />
-                <span>Key Platform Capabilities</span>
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                <div className="border border-white/5 bg-white/[0.02] p-4 rounded-xl">
-                  <Paintbrush className="w-5 h-5 text-purple-400 mb-2" />
-                  <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-1">Interactive Canvas</h4>
-                  <p className="text-[10px] text-white/60 leading-relaxed">
-                    Adjust backdrop filters, saturation scales, border specs, and multiple shadow layers concurrently.
-                  </p>
-                </div>
-                <div className="border border-white/5 bg-white/[0.02] p-4 rounded-xl">
-                  <Code className="w-5 h-5 text-pink-400 mb-2" />
-                  <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-1">Dual Code Exporter</h4>
-                  <p className="text-[10px] text-white/60 leading-relaxed">
-                    Export clean vanilla CSS rules or copy responsive Tailwind CSS v4 custom class utility combinations.
-                  </p>
-                </div>
-                <div className="border border-white/5 bg-white/[0.02] p-4 rounded-xl">
-                  <Sparkles className="w-5 h-5 text-cyan-400 mb-2" />
-                  <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-1">Premium Layouts</h4>
-                  <p className="text-[10px] text-white/60 leading-relaxed">
-                    Unlock responsive, hand-crafted preset layouts designed specifically for modern full-stack dashboards.
-                  </p>
-                </div>
-              </div>
-            </div>
+            {SITE.supportUrl && (
+              <section className="bg-gradient-to-br from-pink-500/10 to-purple-500/10 border border-pink-500/20 rounded-2xl p-6 md:p-8 space-y-3">
+                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Heart className="w-5 h-5 text-pink-400" />
+                  Support the project
+                </h2>
+                <p className="text-xs md:text-sm text-white/70 leading-relaxed">
+                  CSS Frosting is free and will stay that way. If it saved you some time, you can chip in whatever you like.
+                </p>
+                <a
+                  href={SITE.supportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-white text-black hover:bg-white/90 font-bold text-xs rounded-xl px-4 py-2"
+                >
+                  <Heart className="w-3.5 h-3.5" />
+                  Support CSS Frosting
+                </a>
+              </section>
+            )}
           </div>
 
           {/* Right Side: The Contact / Feedback Form */}
@@ -156,10 +175,10 @@ export default function AboutClient() {
               <div className="space-y-2">
                 <h3 className="text-xl font-bold text-white flex items-center space-x-2">
                   <Mail className="w-5 h-5 text-purple-400" />
-                  <span>Send Us Feedback</span>
+                  <span>Send feedback</span>
                 </h3>
                 <p className="text-xs text-white/55 leading-relaxed">
-                  Have ideas, custom preset requests, or engine feedback? Fill out the form below. Your message will be delivered directly to the developers at <span className="text-purple-400 font-semibold">harukiwaves@zohomail.in</span>.
+                  Have ideas, custom preset requests, or engine feedback? Fill out the form and it will reach me directly.
                 </p>
               </div>
 

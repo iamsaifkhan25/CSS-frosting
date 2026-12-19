@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Mail, Send, CheckCircle2, MessageSquare, Bug, LifeBuoy, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
+import { sendFeedback } from '@/lib/feedback'
+import { SITE } from '@/lib/site'
 
 export default function ContactClient() {
   const [formData, setFormData] = useState({
@@ -28,27 +30,8 @@ export default function ContactClient() {
     setSubmitStatus({ type: null, message: '' })
 
     try {
-      const response = await fetch('/api/feedback', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          pageSource: 'Contact Us Page',
-        }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to send message. Please try again.')
-      }
-
-      setSubmitStatus({
-        type: 'success',
-        message: data.message || 'Message sent successfully! It has been forwarded to your inbox.',
-      })
+      await sendFeedback({ ...formData, pageSource: 'Contact page' })
+      setSubmitStatus({ type: 'success', message: 'Thanks! Your message is on its way.' })
       setFormData({ name: '', email: '', message: '' })
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.'
@@ -82,10 +65,10 @@ export default function ContactClient() {
         {/* Page Header */}
         <div className="space-y-3">
           <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
-            Contact Us
+            Contact
           </h1>
           <p className="text-sm text-white/55 max-w-xl">
-            Have questions about CSS Frosting custom components, need help with Open Study Deck integrations, or want to report a rendering bug? We are here to help.
+            Found a rendering bug, have an idea for a preset, or just want to say hi? Send a message and it lands in my inbox.
           </p>
         </div>
 
@@ -177,15 +160,21 @@ export default function ContactClient() {
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-4">
               <h3 className="text-sm font-bold text-white flex items-center space-x-2">
                 <MessageSquare className="w-4.5 h-4.5 text-purple-400" />
-                <span>Primary Channel</span>
+                <span>Other ways to reach me</span>
               </h3>
               <p className="text-xs text-white/55 leading-relaxed">
-                For prompt replies, email our primary inbox directly. We check messages on a daily basis and offer layout integration help.
+                Prefer email? Write to me directly. You can also open an issue on GitHub.
               </p>
               <div className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 text-xs">
-                <span className="text-white/40 block font-mono text-[9px] uppercase tracking-wider mb-0.5">Zoho Mail Inbox</span>
-                <a href="mailto:harukiwaves@zohomail.in" className="text-purple-400 hover:text-purple-300 font-semibold underline break-all">
-                  harukiwaves@zohomail.in
+                <span className="text-white/50 block font-mono text-[9px] uppercase tracking-wider mb-0.5">Email</span>
+                <a href={`mailto:${SITE.contactEmail}`} className="text-purple-300 hover:text-purple-200 font-semibold underline break-all">
+                  {SITE.contactEmail}
+                </a>
+              </div>
+              <div className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 text-xs">
+                <span className="text-white/50 block font-mono text-[9px] uppercase tracking-wider mb-0.5">GitHub issues</span>
+                <a href={`${SITE.sourceUrl}/issues`} target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:text-purple-200 font-semibold underline break-all">
+                  {SITE.sourceUrl.replace('https://', '')}/issues
                 </a>
               </div>
             </div>
@@ -211,7 +200,7 @@ export default function ContactClient() {
                 <span>Open Study Deck Support</span>
               </h3>
               <p className="text-xs text-white/55 leading-relaxed">
-                If you require assistance configuring your local Gemini API key, parsing handwritten notes, or exporting PNG flashcards, our support covers Open Study Deck services as well.
+                If you require assistance configuring your local Gemini API key, parsing handwritten notes, or exporting PNG flashcards, you can reach me here for Open Study Deck too.
               </p>
             </div>
           </div>

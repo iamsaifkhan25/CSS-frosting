@@ -1,63 +1,26 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
+import { SITE } from '@/lib/site'
+
+// Required for metadata routes under `output: 'export'`.
+export const dynamic = 'force-static'
+
+const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }[] = [
+  { path: '', priority: 1, changeFrequency: 'monthly' },
+  { path: '/generator', priority: 0.9, changeFrequency: 'monthly' },
+  { path: '/presets', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/analyzer', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/docs', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/about', priority: 0.6, changeFrequency: 'yearly' },
+  { path: '/projects', priority: 0.5, changeFrequency: 'yearly' },
+  { path: '/contact', priority: 0.5, changeFrequency: 'yearly' },
+  { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' },
+  { path: '/terms', priority: 0.3, changeFrequency: 'yearly' },
+]
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://cssfrosting.com'
-  const currentDate = new Date()
-
-  return [
-    {
-      url: baseUrl,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/generator`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/presets`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/docs`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: currentDate,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: currentDate,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-  ]
+  return ROUTES.map(({ path, priority, changeFrequency }) => ({
+    url: `${SITE.url}${path}`,
+    changeFrequency,
+    priority,
+  }))
 }
